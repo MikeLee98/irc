@@ -1,0 +1,105 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   Server.cpp                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
+/*   Updated: 2026/12/07 01:50:28 by Mario            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "Server.hpp"
+#include <sys/socket.h>
+#include <stdexcept>
+#include <unistd.h>
+#include <fcntl.h>
+#include <cstring>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <iostream>
+
+Server::~Server()
+{
+	if (_listen_skt != -1)
+		close(_listen_skt);
+}
+
+Server::Server(int port, const std::string &password) : _port(port), _password(password), _listen_skt(-1)
+{
+	// creates a socket
+	_listen_skt = socket(AF_INET, SOCK_STREAM, 0);
+	if (_listen_skt == -1)
+		throw std::runtime_error("socket() failed");
+	// set socket options to reuse address
+	int reuseaddr = 1;
+	if (setsockopt(_listen_skt, SOL_SOCKET, SO_REUSEADDR, &reuseaddr, sizeof(int)) == -1)	
+	{
+		close(_listen_skt);
+		throw std::runtime_error("socket config failed (reuse address)");
+	}
+	// set socket to non-blocking
+	if (fcntl(_listen_skt, F_SETFL, O_NONBLOCK) == -1)
+	{
+		close(_listen_skt);
+		throw std::runtime_error("socket config failed (non-blocking)");
+	}
+	// bind the socket to an address/port
+	sockaddr_in addr;
+	memset(&addr, 0, sizeof(addr));
+	addr.sin_family = AF_INET;
+	addr.sin_port = htons(_port);
+	addr.sin_addr.s_addr = htonl(INADDR_ANY);
+	if (bind(_listen_skt, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)) == -1)
+	{
+		close(_listen_skt);
+		throw std::runtime_error("bind() failed (port in use or unauthorized)");
+	}
+	// set to listen
+	if (listen(_listen_skt, SOMAXCONN) == -1)
+	{
+		close(_listen_skt);
+		throw std::runtime_error("listen() failed");
+	}
+	pollfd listen_pfd;
+	listen_pfd.fd = _listen_skt;
+	listen_pfd.events = POLLIN;
+	listen_pfd.revents = 0;
+	_pollfds.push_back(listen_pfd);
+}
+
+void Server::run()
+{
+	while (true)
+	{
+		if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
+			throw (std::runtime_error("poll() failed"));
+		for (size_t i = 0; i < _pollfds.size(); i++)
+		{
+			if (_pollfds[i].revents == 0)
+				continue ;
+			if (_pollfds[i].fd == _listen_skt && _pollfds[i].revents & POLLIN)
+			{
+				int client_fd = accept(_listen_skt, NULL, NULL);
+				if (client_fd == -1)
+				{
+					std::cerr << "failed connection" << std::endl;
+					continue ;
+				}
+				if (fcntl(client_fd, F_SETFL, O_NONBLOCK) == -1)
+				{
+					close(client_fd);
+					std::cerr << "socket config failed (non-blocking)" << std::endl;
+					continue ;
+				}
+				pollfd client_pfd;
+				client_pfd.fd = client_fd;
+				client_pfd.events = POLLIN;
+				client_pfd.revents = 0;
+				_pollfds.push_back(client_pfd);
+				std::cout << "client connected " << client_fd << std::endl;
+			}
+		}
+	}
+}
