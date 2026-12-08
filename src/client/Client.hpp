@@ -1,0 +1,39 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   Client.hpp                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/08 21:31:35 by Mario             #+#    #+#             */
+/*   Updated: 2026/12/08 22:11:02 by Mario            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#ifndef CLIENT_HPP
+#define CLIENT_HPP
+
+#include <string>
+
+class Client
+{
+	private:
+		int 		_client_fd;
+		std::string _ibuffer;
+		std::string _obuffer;
+		std::string _nickname;
+		std::string _username;
+		bool 		_auth_f;
+		bool 		_regist_f;
+
+		Client();
+		Client(const Client &other);
+		Client &operator=(const Client &other);
+
+	public:
+		~Client();
+		Client(int client_fd);
+		int get_client_fd() const;
+};
+
+#endif

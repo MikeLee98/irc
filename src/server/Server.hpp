@@ -6,25 +6,29 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:03:59 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/06 18:33:35 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/08 22:14:57 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef SERVER_HPP
 #define SERVER_HPP
 
+#include "Client.hpp"
 #include <string>
 #include <vector>
 #include <poll.h>
+#include <map>
 
 class Server
 {
 	private:
-		int _port;
-		std::string _password;
-		int _listen_skt;
+		int 				_port;
+		std::string 		_password;
+		int 				_listen_skt;
 		std::vector<pollfd> _pollfds;
+		std::map<int, Client *> _client;
 
+		Server();
 		Server(const Server &other);
 		Server &operator=(const Server &other);
 

@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/08 19:16:24 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/08 22:19:32 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -106,18 +106,28 @@ void Server::run()
                 client_pfd.events = POLLIN;
                 client_pfd.revents = 0;
                 _pollfds.push_back(client_pfd);
-                std::cout << "client connected " << client_fd << std::endl;
+                std::cout << client_fd << " client connected" << std::endl;
+				
             }
 			// read from client
 			else if (_pollfds[i].revents & POLLIN)
 			{
 				char buffer[4096];
 				ssize_t b_read = recv(_pollfds[i].fd, buffer, sizeof(buffer), 0);
+				// if the client sends data
 				if (b_read > 0)
 				{
-					std::cout << _pollfds[i].fd << ": ";
 					std::string str(buffer, b_read);
-					std::cout << str << std::endl;
+					std::cout << _pollfds[i].fd << ": " << str << std::endl;
+				}
+				// if the client exits
+				else if (b_read <= 0)
+				{
+					std::cout << _pollfds[i].fd << " client disconnected" << std::endl;
+					close (_pollfds[i].fd);
+					_pollfds.erase(_pollfds.begin() + i);
+					i--;
+					continue;
 				}
 			}
         }
