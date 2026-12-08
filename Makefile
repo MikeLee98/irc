@@ -13,19 +13,25 @@
 NAME	= ircserv
 CXX		= c++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98
-SRCS	= main.cpp Server.cpp
-OBJS	= $(SRCS:.cpp=.o)
+CPPFLAGS = -Isrc -Isrc/server -Isrc/channel -Isrc/client -Isrc/commands -Isrc/parsing
+OBJS	= obj/main.o obj/Server.o
 
 all: $(NAME)
 
 $(NAME): $(OBJS)
 	$(CXX) $(CXXFLAGS) -o $@ $(OBJS)
 
-%.o: %.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+obj/main.o: main.cpp
+	mkdir -p obj
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+obj/Server.o: src/server/Server.cpp
+	mkdir -p obj
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJS)
+	rm -f main.o Server.o
+	rm -rf obj
 
 fclean: clean
 	rm -f $(NAME)
