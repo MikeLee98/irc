@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/07 01:50:28 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/08 19:16:24 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,35 +71,55 @@ Server::Server(int port, const std::string &password) : _port(port), _password(p
 
 void Server::run()
 {
-	while (true)
-	{
-		if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
-			throw (std::runtime_error("poll() failed"));
-		for (size_t i = 0; i < _pollfds.size(); i++)
-		{
-			if (_pollfds[i].revents == 0)
-				continue ;
-			if (_pollfds[i].fd == _listen_skt && _pollfds[i].revents & POLLIN)
+    // main loop
+    while (true)
+    {
+        // wait for events
+        if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
+            throw (std::runtime_error("poll() failed"));
+        // check each fd
+        for (size_t i = 0; i < _pollfds.size(); i++)
+        {
+            // skip fds with no events
+            if (_pollfds[i].revents == 0)
+                continue ;
+            // new connection
+            if (_pollfds[i].fd == _listen_skt && _pollfds[i].revents & POLLIN)
+            {
+                // accept client
+                int client_fd = accept(_listen_skt, NULL, NULL);
+                if (client_fd == -1)
+                {
+                    std::cerr << "failed connection" << std::endl;
+                    continue ;
+                }
+                // set non-blocking
+                if (fcntl(client_fd, F_SETFL, O_NONBLOCK) == -1)
+                {
+                    close(client_fd);
+                    std::cerr << "socket config failed (non-blocking)" << std::endl;
+                    continue ;
+                }
+                // add to poll list
+                pollfd client_pfd;
+                client_pfd.fd = client_fd;
+                client_pfd.events = POLLIN;
+                client_pfd.revents = 0;
+                _pollfds.push_back(client_pfd);
+                std::cout << "client connected " << client_fd << std::endl;
+            }
+			// read from client
+			else if (_pollfds[i].revents & POLLIN)
 			{
-				int client_fd = accept(_listen_skt, NULL, NULL);
-				if (client_fd == -1)
+				char buffer[4096];
+				ssize_t b_read = recv(_pollfds[i].fd, buffer, sizeof(buffer), 0);
+				if (b_read > 0)
 				{
-					std::cerr << "failed connection" << std::endl;
-					continue ;
+					std::cout << _pollfds[i].fd << ": ";
+					std::string str(buffer, b_read);
+					std::cout << str << std::endl;
 				}
-				if (fcntl(client_fd, F_SETFL, O_NONBLOCK) == -1)
-				{
-					close(client_fd);
-					std::cerr << "socket config failed (non-blocking)" << std::endl;
-					continue ;
-				}
-				pollfd client_pfd;
-				client_pfd.fd = client_fd;
-				client_pfd.events = POLLIN;
-				client_pfd.revents = 0;
-				_pollfds.push_back(client_pfd);
-				std::cout << "client connected " << client_fd << std::endl;
 			}
-		}
-	}
+        }
+    }
 }
