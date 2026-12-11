@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/08 22:19:32 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/10 18:01:45 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,10 @@
 
 Server::~Server()
 {
+	// delete open clients
+	for (std::map<int, Client *>::iterator it = _client_lst.begin(); it !=_client_lst.end(); ++it)
+		delete it->second;
+	// close listening socket
 	if (_listen_skt != -1)
 		close(_listen_skt);
 }
@@ -100,31 +104,54 @@ void Server::run()
                     std::cerr << "socket config failed (non-blocking)" << std::endl;
                     continue ;
                 }
-                // add to poll list
-                pollfd client_pfd;
-                client_pfd.fd = client_fd;
-                client_pfd.events = POLLIN;
-                client_pfd.revents = 0;
-                _pollfds.push_back(client_pfd);
-                std::cout << client_fd << " client connected" << std::endl;
-				
+				Client *client = NULL;
+				try
+				{
+					// create client
+					client = new Client(client_fd);
+					_client_lst[client_fd] = client;
+					// create poll entry
+					pollfd client_pollfd;
+					client_pollfd.fd = client_fd;
+					client_pollfd.events = POLLIN;
+					client_pollfd.revents = 0;
+					// add entry to poll list
+					_pollfds.push_back(client_pollfd);
+					std::cout << client_fd << " client connected" << std::endl;
+				}
+				catch(const std::exception& e)
+				{
+					if (client == NULL)
+						close(client_fd);
+					else
+					{
+						_client_lst.erase(client_fd);
+						delete client;		
+					}
+					std::cerr << e.what() << '\n';
+				}
             }
 			// read from client
 			else if (_pollfds[i].revents & POLLIN)
 			{
 				char buffer[4096];
-				ssize_t b_read = recv(_pollfds[i].fd, buffer, sizeof(buffer), 0);
+				ssize_t bytes_read = recv(_pollfds[i].fd, buffer, sizeof(buffer), 0);
 				// if the client sends data
-				if (b_read > 0)
+				if (bytes_read > 0)
 				{
-					std::string str(buffer, b_read);
+					std::string str(buffer, bytes_read);
 					std::cout << _pollfds[i].fd << ": " << str << std::endl;
 				}
-				// if the client exits
-				else if (b_read <= 0)
+				// if the client disconnects
+				else if (bytes_read <= 0)
 				{
 					std::cout << _pollfds[i].fd << " client disconnected" << std::endl;
-					close (_pollfds[i].fd);
+					std::map<int, Client *>::iterator it = _client_lst.find(_pollfds[i].fd);
+					if (it != _client_lst.end())
+					{
+						delete it->second;
+						_client_lst.erase(it);
+					}
 					_pollfds.erase(_pollfds.begin() + i);
 					i--;
 					continue;

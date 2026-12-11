@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 21:31:35 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/08 22:11:02 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/10 22:12:50 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,8 @@ class Client
 		~Client();
 		Client(int client_fd);
 		int get_client_fd() const;
-};
+		void append_data(const std::string &bytes_read);
+		bool extract_line(std::string &line);
+	};
 
 #endif

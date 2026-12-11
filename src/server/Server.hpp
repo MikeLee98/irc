@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:03:59 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/08 22:14:57 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/09 19:43:46 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@ class Server
 		std::string 		_password;
 		int 				_listen_skt;
 		std::vector<pollfd> _pollfds;
-		std::map<int, Client *> _client;
+		std::map<int, Client *> _client_lst;
 
 		Server();
 		Server(const Server &other);
