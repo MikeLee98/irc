@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/10 18:01:45 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/13 12:11:42 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -140,7 +140,14 @@ void Server::run()
 				if (bytes_read > 0)
 				{
 					std::string str(buffer, bytes_read);
-					std::cout << _pollfds[i].fd << ": " << str << std::endl;
+					std::map<int, Client *>::iterator it = _client_lst.find(_pollfds[i].fd);
+					if (it != _client_lst.end())
+					{
+						it->second->append_data(str);
+						std::string line;
+						while (it->second->extract_line(line))
+							process_line(*it->second, line);
+					}
 				}
 				// if the client disconnects
 				else if (bytes_read <= 0)
@@ -159,4 +166,9 @@ void Server::run()
 			}
         }
     }
+}
+
+void Server::process_line(Client &client, const std::string &line)
+{
+	std::cout << client.get_client_fd() << ": " << line << std::endl;
 }

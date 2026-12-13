@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 21:31:44 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/10 23:38:14 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/11 00:32:16 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,7 @@ bool Client::extract_line(std::string &line)
 		_ibuffer.erase(0, line_end + 1);
 		size_t last_pos = line.size() - 1;
 		if (!line.empty() && line[last_pos] == '\r')
-				line.erase(last_pos);
+			line.erase(last_pos);
 		return (true);
 	}
 }

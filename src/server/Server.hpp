@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:03:59 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/09 19:43:46 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/13 12:12:19 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,8 @@ class Server
 		Server();
 		Server(const Server &other);
 		Server &operator=(const Server &other);
+
+		void process_line(Client &client, const std::string &line);
 
 	public:
 		~Server();
