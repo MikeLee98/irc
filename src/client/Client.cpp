@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 21:31:44 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/11 00:32:16 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/14 18:18:10 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,4 +44,24 @@ bool Client::extract_line(std::string &line)
 			line.erase(last_pos);
 		return (true);
 	}
+}
+
+void Client::queue_message(const std::string &str)
+{
+	_obuffer += str + "\r\n";
+}
+
+bool Client::has_pending_output() const
+{
+	return (!_obuffer.empty());
+}
+
+std::string Client::get_obuffer() const
+{
+	return (_obuffer);
+}
+
+void Client::remove_bytes_sent(size_t bytes_sent)
+{
+	_obuffer.erase(0, bytes_sent);
 }

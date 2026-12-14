@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:03:59 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/13 12:12:19 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/14 17:34:14 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,8 +36,10 @@ class Server
 
 	public:
 		~Server();
+
 		Server(int port, const std::string &password);
 		void run();
+		void send_to_client(Client &client, const std::string &msg);
 };
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/13 12:11:42 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/14 18:24:45 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -94,16 +94,16 @@ void Server::run()
                 int client_fd = accept(_listen_skt, NULL, NULL);
                 if (client_fd == -1)
                 {
-                    std::cerr << "failed connection" << std::endl;
-                    continue ;
-                }
-                // set non-blocking
-                if (fcntl(client_fd, F_SETFL, O_NONBLOCK) == -1)
-                {
-                    close(client_fd);
-                    std::cerr << "socket config failed (non-blocking)" << std::endl;
-                    continue ;
-                }
+					std::cerr << "failed connection" << std::endl;
+					continue ;
+				}
+				// set non-blocking
+				if (fcntl(client_fd, F_SETFL, O_NONBLOCK) == -1)
+				{
+					close(client_fd);
+					std::cerr << "socket config failed (non-blocking)" << std::endl;
+					continue ;
+				}
 				Client *client = NULL;
 				try
 				{
@@ -130,7 +130,7 @@ void Server::run()
 					}
 					std::cerr << e.what() << '\n';
 				}
-            }
+			}
 			// read from client
 			else if (_pollfds[i].revents & POLLIN)
 			{
@@ -161,14 +161,48 @@ void Server::run()
 					}
 					_pollfds.erase(_pollfds.begin() + i);
 					i--;
-					continue;
+					continue ;
 				}
 			}
-        }
-    }
+			if (_pollfds[i].revents & POLLOUT)
+			{
+				std::map<int, Client *>::iterator it = _client_lst.find(_pollfds[i].fd);
+				if (it != _client_lst.end())
+				{
+					ssize_t bytes_sent = send(it->first, it->second->get_obuffer().c_str(), it->second->get_obuffer().size(), 0);
+					if (bytes_sent == -1)
+					{
+						std::cout << _pollfds[i].fd << " client disconnected" << std::endl;
+						delete it->second;
+						_client_lst.erase(it);
+						_pollfds.erase(_pollfds.begin() + i);
+						i--;
+						continue ;
+					}
+					it->second->remove_bytes_sent(static_cast<size_t>(bytes_sent));
+					if (!it->second->has_pending_output())
+						_pollfds[i].events &= ~POLLOUT;
+				}
+			}
+		}
+	}
 }
 
 void Server::process_line(Client &client, const std::string &line)
 {
 	std::cout << client.get_client_fd() << ": " << line << std::endl;
+	send_to_client(client, line);
+}
+
+void Server::send_to_client(Client &client, const std::string &msg)
+{
+	client.queue_message(msg);
+	for (size_t i = 1; i < _pollfds.size(); i++)
+	{
+		if (_pollfds[i].fd == client.get_client_fd())
+		{
+			_pollfds[i].events |= POLLOUT;
+			break ;
+		}
+	}
 }
