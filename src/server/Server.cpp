@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/14 18:24:45 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/15 00:18:16 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -191,7 +191,6 @@ void Server::run()
 void Server::process_line(Client &client, const std::string &line)
 {
 	std::cout << client.get_client_fd() << ": " << line << std::endl;
-	send_to_client(client, line);
 }
 
 void Server::send_to_client(Client &client, const std::string &msg)
