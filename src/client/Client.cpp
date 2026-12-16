@@ -1,0 +1,67 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   Client.cpp                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/08 21:31:44 by Mario             #+#    #+#             */
+/*   Updated: 2026/12/14 18:18:10 by Mario            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "Client.hpp"
+#include <unistd.h>
+
+Client::~Client()
+{
+	close(_client_fd);
+}
+
+Client::Client(int client_fd) : _client_fd(client_fd), _auth_f(false), _regist_f(false) {}
+
+int Client::get_client_fd() const
+{
+	return (_client_fd);
+}
+
+void Client::append_data(const std::string &bytes_read)
+{
+	_ibuffer += bytes_read;
+}
+
+bool Client::extract_line(std::string &line)
+{
+	size_t line_end = _ibuffer.find('\n');
+	if (line_end == std::string::npos)
+		return (false);
+	else
+	{
+		line = _ibuffer.substr(0, line_end);
+		_ibuffer.erase(0, line_end + 1);
+		size_t last_pos = line.size() - 1;
+		if (!line.empty() && line[last_pos] == '\r')
+			line.erase(last_pos);
+		return (true);
+	}
+}
+
+void Client::queue_message(const std::string &str)
+{
+	_obuffer += str + "\r\n";
+}
+
+bool Client::has_pending_output() const
+{
+	return (!_obuffer.empty());
+}
+
+std::string Client::get_obuffer() const
+{
+	return (_obuffer);
+}
+
+void Client::remove_bytes_sent(size_t bytes_sent)
+{
+	_obuffer.erase(0, bytes_sent);
+}
