@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 21:31:44 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/14 18:18:10 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/17 17:10:51 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,7 @@ bool Client::has_pending_output() const
 	return (!_obuffer.empty());
 }
 
-std::string Client::get_obuffer() const
+const std::string &Client::get_obuffer() const
 {
 	return (_obuffer);
 }
@@ -64,4 +64,43 @@ std::string Client::get_obuffer() const
 void Client::remove_bytes_sent(size_t bytes_sent)
 {
 	_obuffer.erase(0, bytes_sent);
+}
+
+const std::string &Client::get_nickname() const
+{
+	return (_nickname);
+}
+
+const std::string &Client::get_username() const
+{
+	return (_username);
+}
+bool Client::get_auth_flag() const
+{
+	return (_auth_f);
+}
+
+bool Client::get_regist_flag() const
+{
+	return (_regist_f);
+}
+
+void Client::set_nickname(const std::string &nickname)
+{
+	_nickname = nickname;
+}
+
+void Client::set_username(const std::string &username)
+{
+	_username = username;
+}
+
+void Client::set_auth_flag(bool value)
+{
+	_auth_f = value;
+}
+
+void Client::set_regist_flag(bool value)
+{
+	_regist_f = value;
 }
