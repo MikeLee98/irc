@@ -37,7 +37,4 @@ Command parse_line(const std::string &line)
 		cmd.params.push_back(line.substr(param_start, param_end - param_start));
 		pos = param_end;
 	}
-
-	return cmd;
-	
 }
