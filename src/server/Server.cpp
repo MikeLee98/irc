@@ -73,6 +73,14 @@ Server::Server(int port, const std::string &password) : _port(port), _password(p
 	_pollfds.push_back(listen_pfd);
 }
 
+template<typename IteratorType>
+void	Server::disconnect_client(IteratorType it, size_t pfidx){
+	std::cout << _pollfds[pfidx].fd << " client disconnected" << std::endl;
+	delete it->second;
+	_client_lst.erase(it);
+	_pollfds.erase(_pollfds.begin() + pfidx);
+}
+
 void Server::run()
 {
     // main loop
@@ -172,16 +180,22 @@ void Server::run()
 					ssize_t bytes_sent = send(it->first, it->second->get_obuffer().c_str(), it->second->get_obuffer().size(), 0);
 					if (bytes_sent == -1)
 					{
+						/*
 						std::cout << _pollfds[i].fd << " client disconnected" << std::endl;
 						delete it->second;
 						_client_lst.erase(it);
 						_pollfds.erase(_pollfds.begin() + i);
-						i--;
+						*/
+						this->disconnect_client(it, i--);
 						continue ;
 					}
 					it->second->remove_bytes_sent(static_cast<size_t>(bytes_sent));
 					if (!it->second->has_pending_output())
+					{
+						if (it->second->get_discon_flag())
+							this->disconnect_client(it, i--);
 						_pollfds[i].events &= ~POLLOUT;
+					}
 				}
 			}
 		}
@@ -191,6 +205,12 @@ void Server::run()
 void Server::process_line(Client &client, const std::string &line)
 {
 	std::cout << client.get_client_fd() << ": " << line << std::endl;
+	Command cmd = parse_line(line);
+	if (handle_client_registration(client, cmd)) return ;
+	if (!client.get_regist_flag()) {
+		
+		return ;
+	};
 }
 
 void Server::send_to_client(Client &client, const std::string &msg)
@@ -204,4 +224,12 @@ void Server::send_to_client(Client &client, const std::string &msg)
 			break ;
 		}
 	}
+}
+#include <sstream>
+
+void Server::send_numeric(Client &client, int numval, const std::string &msg){
+	std::ostringstream numeric_msg;
+	numeric_msg << ":localhost " << numval << " " << client.get_nickname() << " :" << msg;
+	this->send_to_client(client, numeric_msg.str());
+	return ;
 }

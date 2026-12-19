@@ -18,7 +18,7 @@ Client::~Client()
 	close(_client_fd);
 }
 
-Client::Client(int client_fd) : _client_fd(client_fd), _auth_f(false), _regist_f(false) {}
+Client::Client(int client_fd) : _client_fd(client_fd),  _auth_f(false), _regist_f(false),_discon_f(false) {}
 
 int Client::get_client_fd() const
 {
@@ -71,6 +71,11 @@ const std::string &Client::get_nickname() const
 	return (_nickname);
 }
 
+const std::string &Client::get_realname() const
+{
+	return (_realname);
+}
+
 const std::string &Client::get_username() const
 {
 	return (_username);
@@ -78,6 +83,11 @@ const std::string &Client::get_username() const
 bool Client::get_auth_flag() const
 {
 	return (_auth_f);
+}
+
+bool Client::get_discon_flag() const
+{
+	return (_discon_f);
 }
 
 bool Client::get_regist_flag() const
@@ -88,6 +98,11 @@ bool Client::get_regist_flag() const
 void Client::set_nickname(const std::string &nickname)
 {
 	_nickname = nickname;
+}
+
+void Client::set_realname(const std::string &realname)
+{
+	_realname = realname;
 }
 
 void Client::set_username(const std::string &username)
@@ -103,4 +118,10 @@ void Client::set_auth_flag(bool value)
 void Client::set_regist_flag(bool value)
 {
 	_regist_f = value;
+}
+
+
+void Client::set_discon_flag(bool value)
+{
+	_discon_f = value;
 }

@@ -14,6 +14,8 @@
 #define SERVER_HPP
 
 #include "Client.hpp"
+#include "Parser.hpp"
+#include "RegistrationCommands.hpp"
 #include <string>
 #include <vector>
 #include <poll.h>
@@ -33,13 +35,17 @@ class Server
 		Server &operator=(const Server &other);
 
 		void process_line(Client &client, const std::string &line);
+		int	handle_client_registration(Client& client, Command& cmd);
 
+		template<typename IteratorType>
+		void	disconnect_client(IteratorType it, size_t pfidx);
 	public:
 		~Server();
 
 		Server(int port, const std::string &password);
 		void run();
 		void send_to_client(Client &client, const std::string &msg);
+		void send_numeric(Client &client, int numval, const std::string &msg);
 };
 
 #endif

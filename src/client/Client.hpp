@@ -23,8 +23,10 @@ class Client
 		std::string _obuffer;
 		std::string _nickname;
 		std::string _username;
+		std::string _realname;
 		bool 		_auth_f;
 		bool 		_regist_f;
+		bool 		_discon_f;
 
 		Client();
 		Client(const Client &other);
@@ -44,11 +46,15 @@ class Client
 
 		const std::string &get_nickname() const;
 		const std::string &get_username() const;
+		const std::string &get_realname() const;
 		bool get_auth_flag() const;
 		bool get_regist_flag() const;
+		bool get_discon_flag() const;
 		void set_nickname(const std::string &nickname);
 		void set_username(const std::string &username);
+		void set_realname(const std::string &realname);
 		void set_auth_flag(bool value);
+		void set_discon_flag(bool value);
 		void set_regist_flag(bool value);
 	};
 
