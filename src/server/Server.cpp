@@ -225,11 +225,38 @@ void Server::send_to_client(Client &client, const std::string &msg)
 		}
 	}
 }
-#include <sstream>
 
-void Server::send_numeric(Client &client, int numval, const std::string &msg){
+void Server::send_numeric(Client &client, int numval, const std::string& params, const std::string &msg){
+	std::string nickname = client.get_nickname();
+	if (!nickname.size()) nickname = "*";
 	std::ostringstream numeric_msg;
-	numeric_msg << ":localhost " << numval << " " << client.get_nickname() << " :" << msg;
+	numeric_msg << ":localhost " << numval << " " << nickname << " " << params << " :" << msg;
 	this->send_to_client(client, numeric_msg.str());
 	return ;
+}
+
+bool Server::client_nick_taken(const std::string& name) const{
+	std::map<int, Client *>::const_iterator it;
+	for (it = _client_lst.begin(); it != _client_lst.end(); it++){
+		if (it->second->get_nickname() == name) return true;
+	}
+	return false;
+}
+
+void    Server::broadcast_message(Client& client, const std::string& command, const std::string& params){
+    std::string userstr = ":" + client.get_username() + "!" + "@localhost";
+    std::string msg = userstr + " " + command + " " + params;
+    std::set<Client*> recips;
+	std::vector<Channel *> channels;
+	for (size_t i = 0; i < channels.size();i++){
+		for (size_t j = 0 ; channels[i]->members.size(); j++){
+			recips.insert(channels[i]->members[j]);
+		}
+	}
+	recips.insert(&client);
+	for (std::set<Client *>::iterator it = recips.begin(); it != recips.end(); it++)
+	{
+		send_to_client(**it, msg);
+	}
+    return ;
 }

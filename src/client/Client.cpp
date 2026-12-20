@@ -125,3 +125,7 @@ void Client::set_discon_flag(bool value)
 {
 	_discon_f = value;
 }
+
+std::vector<Channel *>&  Client::get_client_channels(){
+	return _channels;
+}

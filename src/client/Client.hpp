@@ -14,19 +14,21 @@
 #define CLIENT_HPP
 
 #include <string>
+#include "Channel.hpp"
 
 class Client
 {
 	private:
-		int 		_client_fd;
-		std::string _ibuffer;
-		std::string _obuffer;
-		std::string _nickname;
-		std::string _username;
-		std::string _realname;
-		bool 		_auth_f;
-		bool 		_regist_f;
-		bool 		_discon_f;
+		int 					_client_fd;
+		std::string 			_ibuffer;
+		std::string 			_obuffer;
+		std::string 			_nickname;
+		std::string 			_username;
+		std::string 			_realname;
+		bool 					_auth_f;
+		bool 					_regist_f;
+		bool 					_discon_f;
+		std::vector<Channel *>	_channels;
 
 		Client();
 		Client(const Client &other);
@@ -44,6 +46,7 @@ class Client
 		const std::string &get_obuffer() const;
 		void remove_bytes_sent(size_t bytes_sent);
 
+		std::vector<Channel *>& get_client_channels();
 		const std::string &get_nickname() const;
 		const std::string &get_username() const;
 		const std::string &get_realname() const;

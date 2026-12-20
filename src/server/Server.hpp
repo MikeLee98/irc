@@ -20,6 +20,8 @@
 #include <vector>
 #include <poll.h>
 #include <map>
+#include <sstream>
+#include <set>
 
 class Server
 {
@@ -43,9 +45,11 @@ class Server
 		~Server();
 
 		Server(int port, const std::string &password);
-		void run();
-		void send_to_client(Client &client, const std::string &msg);
-		void send_numeric(Client &client, int numval, const std::string &msg);
+		void	run();
+		void	send_to_client(Client &client, const std::string &msg);
+		void	send_numeric(Client &client, int numval, const std::string& nickname, const std::string& msg);
+		void	broadcast_message(Client& client, const std::string& command, const std::string& params);
+		bool	client_nick_taken(const std::string& name) const;
 };
 
 #endif
