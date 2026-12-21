@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: Mario <Mario@student.42.fr>                +#+  +:+       +#+         #
+#    By: adores <adores@student.42.fr>              +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/19 21:39:38 by Mario             #+#    #+#              #
-#    Updated: 2026/12/14 18:27:55 by Mario            ###   ########.fr        #
+#    Updated: 2026/12/21 11:42:27 by adores           ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -14,7 +14,7 @@ NAME	= ircserv
 CXX		= c++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98
 CPPFLAGS = -Isrc -Isrc/server -Isrc/channel -Isrc/client -Isrc/commands -Isrc/parsing -Isrc/server/commands
-OBJS	= obj/main.o obj/Server.o obj/Client.o obj/Parser.o obj/RegistrationCommands.o
+OBJS	= obj/main.o obj/Server.o obj/Client.o obj/Parser.o obj/RegistrationCommands.o obj/Channel.o
 
 all: $(NAME)
 
@@ -30,6 +30,10 @@ obj/Server.o: src/server/Server.cpp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
 obj/Client.o: src/client/Client.cpp
+	mkdir -p obj
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+obj/Channel.o: src/channel/Channel.cpp
 	mkdir -p obj
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 

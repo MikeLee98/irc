@@ -1,4 +1,5 @@
 #include "Channel.hpp"
+#include "client/Client.hpp"
 
 Channel::Channel(const std::string &name) :_name(name), _lim_max(0), _invite_only(false), _topic_locked(false)
 {
@@ -6,6 +7,11 @@ Channel::Channel(const std::string &name) :_name(name), _lim_max(0), _invite_onl
 }
 
 Channel::~Channel(){}
+
+const std::vector<Client*> &Channel::get_members() const
+{
+	return(this->_members);
+}
 
 const std::string &Channel::get_name() const
 {

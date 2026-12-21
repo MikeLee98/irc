@@ -2,9 +2,10 @@
 #define CHANNEL_HPP
 
 #include <string>
-#include "client/Client.hpp"
 #include <vector>
 #include <algorithm>
+
+class Client;
 
 class Channel
 {
@@ -24,6 +25,7 @@ class Channel
 	public:
 		Channel(const std::string &name);
 		~Channel();
+		const std::vector<Client*> &get_members() const;
 		const std::string &get_name() const;
 		const std::string &get_topic() const;
 		size_t get_limit() const;
