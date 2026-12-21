@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
+/*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/15 00:18:16 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/21 11:38:33 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -248,9 +248,9 @@ void    Server::broadcast_message(Client& client, const std::string& command, co
     std::string msg = userstr + " " + command + " " + params;
     std::set<Client*> recips;
 	std::vector<Channel *> channels;
-	for (size_t i = 0; i < channels.size();i++){
-		for (size_t j = 0 ; channels[i]->members.size(); j++){
-			recips.insert(channels[i]->members[j]);
+	for (size_t i = 0; i < channels[i]->get_members().size();i++){
+		for (size_t j = 0 ; j < channels[i]->get_members().size(); j++){
+			recips.insert(channels[i]->get_members()[j]);
 		}
 	}
 	recips.insert(&client);

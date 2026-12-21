@@ -1,9 +1,10 @@
 #ifndef CHANNEL_HPP
 #define CHANNEL_HPP
 
-#include "Client.hpp"
 #include <string>
 #include <vector>
+#include <algorithm>
+
 class Client;
 
 class Channel
@@ -13,15 +14,35 @@ class Channel
 		std::string	_topic;
 		size_t		_lim_max;
 		std::string	_pass;
-	public:
+		std::vector<Client*> _members;
+		std::vector<Client*> _admins;
+		std::vector<Client*> _invited;
+		bool _invite_only;
+		bool _topic_locked;
 		Channel();
+		Channel(const Channel &other);
+		Channel &operator=(const Channel &other);
+	public:
+		Channel(const std::string &name);
 		~Channel();
-		std::string get_name();
-		std::string get_topic();
-		size_t get_limit();
-		std::vector<Client*> members;
-		std::vector<Client*> admins;
-		std::vector<Client*> invited;
+		const std::vector<Client*> &get_members() const;
+		const std::string &get_name() const;
+		const std::string &get_topic() const;
+		size_t get_limit() const;
+		std::string get_pass() const;
+		bool is_invite_only() const;
+		bool is_topic_locked() const;
+		void set_pass(const std::string &pass);
+		void set_topic(const std::string &topic);
+		bool is_member(Client *client) const;
+		bool is_admin(Client *client) const;
+		bool is_invited(Client *client) const;
+		void add_member(Client *client);
+		void add_admin(Client *client);
+		void remove_member(Client *client);
+		size_t member_count() const;
+		bool is_empty() const;
+		//broadcast_msg;
 };
 
 
