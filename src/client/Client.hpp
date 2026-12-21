@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 21:31:35 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/14 18:26:09 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/17 17:11:00 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,17 +14,21 @@
 #define CLIENT_HPP
 
 #include <string>
+#include "Channel.hpp"
 
 class Client
 {
 	private:
-		int 		_client_fd;
-		std::string _ibuffer;
-		std::string _obuffer;
-		std::string _nickname;
-		std::string _username;
-		bool 		_auth_f;
-		bool 		_regist_f;
+		int 					_client_fd;
+		std::string 			_ibuffer;
+		std::string 			_obuffer;
+		std::string 			_nickname;
+		std::string 			_username;
+		std::string 			_realname;
+		bool 					_auth_f;
+		bool 					_regist_f;
+		bool 					_discon_f;
+		std::vector<Channel *>	_channels;
 
 		Client();
 		Client(const Client &other);
@@ -39,8 +43,22 @@ class Client
 		bool extract_line(std::string &line);
 		void queue_message(const std::string &str);
 		bool has_pending_output() const;
-		std::string get_obuffer() const;
+		const std::string &get_obuffer() const;
 		void remove_bytes_sent(size_t bytes_sent);
+
+		std::vector<Channel *>& get_client_channels();
+		const std::string &get_nickname() const;
+		const std::string &get_username() const;
+		const std::string &get_realname() const;
+		bool get_auth_flag() const;
+		bool get_regist_flag() const;
+		bool get_discon_flag() const;
+		void set_nickname(const std::string &nickname);
+		void set_username(const std::string &username);
+		void set_realname(const std::string &realname);
+		void set_auth_flag(bool value);
+		void set_discon_flag(bool value);
+		void set_regist_flag(bool value);
 	};
 
 #endif

@@ -13,8 +13,8 @@
 NAME	= ircserv
 CXX		= c++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98
-CPPFLAGS = -Isrc -Isrc/server -Isrc/channel -Isrc/client -Isrc/commands -Isrc/parsing
-OBJS	= obj/main.o obj/Server.o obj/Client.o
+CPPFLAGS = -Isrc -Isrc/server -Isrc/channel -Isrc/client -Isrc/commands -Isrc/parsing -Isrc/server/commands
+OBJS	= obj/main.o obj/Server.o obj/Client.o obj/Parser.o obj/RegistrationCommands.o
 
 all: $(NAME)
 
@@ -30,6 +30,14 @@ obj/Server.o: src/server/Server.cpp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
 obj/Client.o: src/client/Client.cpp
+	mkdir -p obj
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+obj/RegistrationCommands.o: src/server/commands/RegistrationCommands.cpp
+	mkdir -p obj
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+obj/Parser.o: src/parsing/Parser.cpp
 	mkdir -p obj
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 	
