@@ -1,0 +1,104 @@
+#include "Channel.hpp"
+
+Channel::Channel(const std::string &name) :_name(name), _lim_max(0), _invite_only(false), _topic_locked(false)
+{
+
+}
+
+Channel::~Channel(){}
+
+const std::string &Channel::get_name() const
+{
+	return(this->_name);
+}
+
+const std::string &Channel::get_topic() const
+{
+	return(this->_topic);
+}
+
+size_t Channel::get_limit() const
+{
+	return(this->_lim_max);
+}
+
+std::string Channel::get_pass() const
+{
+	return(this->_pass);
+}
+
+bool Channel::is_invite_only() const
+{
+	return(this->_invite_only);
+}
+
+bool Channel::is_topic_locked() const
+{
+	return(this->_topic_locked);
+}
+
+void Channel::set_pass(const std::string &pass)
+{
+	this->_pass = pass;
+}
+
+void Channel::set_topic(const std::string &topic)
+{
+	this->_topic = topic;
+}
+
+bool Channel::is_member(Client *client) const
+{
+	if (std::find(_members.begin(), _members.end(), client) != _members.end())
+		return true;
+	else
+		return false;
+}
+
+bool Channel::is_admin(Client *client) const
+{
+	if (std::find(_admins.begin(), _admins.end(), client) != _admins.end())
+		return true;
+	else
+		return false;
+}
+
+bool Channel::is_invited(Client *client) const
+{
+	if (std::find(_invited.begin(), _invited.end(), client) != _invited.end())
+		return true;
+	else
+		return false;
+}
+
+void Channel::add_member(Client *client)
+{
+	if (!is_member(client))
+		_members.push_back(client);
+}
+
+void Channel::add_admin(Client *client)
+{
+	if (!is_admin(client))
+		_admins.push_back(client);
+}
+
+void Channel::remove_member(Client *client)
+{
+	if (is_member(client))
+		_members.erase(std::find(_members.begin(), _members.end(), client));
+	if (is_admin(client))
+		_admins.erase(std::find(_admins.begin(), _admins.end(), client));
+	if(is_invited(client))
+		_invited.erase(std::find(_invited.begin(), _invited.end(), client));
+}
+
+size_t Channel::member_count() const
+{
+	return(_members.size());
+}
+
+bool Channel::is_empty() const
+{
+	return(_members.empty());
+}
