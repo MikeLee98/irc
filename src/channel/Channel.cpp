@@ -1,5 +1,6 @@
 #include "Channel.hpp"
 #include "client/Client.hpp"
+#include "server/Server.hpp"
 
 Channel::Channel(const std::string &name) :_name(name), _lim_max(0), _invite_only(false), _topic_locked(false)
 {
@@ -107,4 +108,13 @@ size_t Channel::member_count() const
 bool Channel::is_empty() const
 {
 	return(_members.empty());
+}
+
+void Channel::broadcast_msg(Server &server, const std::string &msg, Client *except)
+{
+	for (size_t i = 0; i < _members.size(); i++)
+	{
+		if(_members[i] != except)
+			server.send_to_client(*_members[i], msg);
+	}
 }

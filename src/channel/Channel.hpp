@@ -6,6 +6,7 @@
 #include <algorithm>
 
 class Client;
+class Server;
 
 class Channel
 {
@@ -42,7 +43,7 @@ class Channel
 		void remove_member(Client *client);
 		size_t member_count() const;
 		bool is_empty() const;
-		//broadcast_msg;
+		void broadcast_msg(Server &server, const std::string &msg, Client *except);
 };
 
 

@@ -1,0 +1,5 @@
+#ifndef CHANNELCOMMANDS_HPP
+#define CHANNELCOMMANDS_HPP
+
+
+#endif
