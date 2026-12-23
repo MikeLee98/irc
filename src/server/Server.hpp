@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
+/*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:03:59 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/14 17:34:14 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/23 12:39:32 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,6 +22,9 @@
 #include <map>
 #include <sstream>
 #include <set>
+#include "ChannelCommands.hpp"
+
+class Channel;
 
 class Server
 {
@@ -31,6 +34,7 @@ class Server
 		int 				_listen_skt;
 		std::vector<pollfd> _pollfds;
 		std::map<int, Client *> _client_lst;
+		std::vector<Channel *> _channels;
 
 		Server();
 		Server(const Server &other);
@@ -38,7 +42,7 @@ class Server
 
 		void process_line(Client &client, const std::string &line);
 		int	handle_client_registration(Client& client, Command& cmd);
-
+		int handle_channel_commands(Client &client, Command &cmd);
 		template<typename IteratorType>
 		void	disconnect_client(IteratorType it, size_t pfidx);
 	public:
@@ -50,6 +54,9 @@ class Server
 		void	send_numeric(Client &client, int numval, const std::string& nickname, const std::string& msg);
 		void	broadcast_message(Client& client, const std::string& command, const std::string& params);
 		bool	client_nick_taken(const std::string& name) const;
+		Channel *find_channel(const std::string &name);
+		Channel* add_channel(std::string &name);
+
 };
 
 #endif

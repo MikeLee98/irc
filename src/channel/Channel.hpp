@@ -44,6 +44,7 @@ class Channel
 		size_t member_count() const;
 		bool is_empty() const;
 		void broadcast_msg(Server &server, const std::string &msg, Client *except);
+		std::string names_list() const;
 };
 
 
