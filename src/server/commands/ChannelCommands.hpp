@@ -1,0 +1,23 @@
+#ifndef CHANNELCOMMANDS_HPP
+#define CHANNELCOMMANDS_HPP
+
+#include "Parser.hpp"
+#include "Server.hpp"
+#include "Client.hpp"
+
+class Channel;
+
+#define ERR_NEEDMOREPARAMS 461
+#define ERR_NOSUCHCHANNEL 403
+#define ERR_TOOMANYCHANNELS 405
+#define ERR_BADCHANNELKEY 475
+#define ERR_BANNEDFROMCHAN -2474
+#define ERR_CHANNELISFULL 471
+#define ERR_INVITEONLYCHAN 473
+#define ERR_BADCHANMASK 476
+#define RPL_TOPIC 332
+#define RPL_TOPICWHOTIME 333
+#define RPL_NAMREPLY 353
+#define RPL_ENDOFNAMES 366
+
+#endif

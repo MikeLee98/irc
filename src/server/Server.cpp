@@ -6,7 +6,7 @@
 /*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/21 11:38:33 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/23 12:48:25 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,8 @@ Server::~Server()
 	// close listening socket
 	if (_listen_skt != -1)
 		close(_listen_skt);
+	for(size_t i = 0; i < _channels.size(); i++)
+	 	delete _channels[i];
 }
 
 Server::Server(int port, const std::string &password) : _port(port), _password(password), _listen_skt(-1)
@@ -207,6 +209,7 @@ void Server::process_line(Client &client, const std::string &line)
 	std::cout << client.get_client_fd() << ": " << line << std::endl;
 	Command cmd = parse_line(line);
 	if (handle_client_registration(client, cmd)) return ;
+	if (handle_channel_commands(client, cmd)) return ;
 	if (!client.get_regist_flag()) {
 		
 		return ;
@@ -262,4 +265,30 @@ void    Server::broadcast_message(Client& client, const std::string& command, co
 		send_to_client(**it, msg);
 	}
     return ;
+}
+
+Channel* Server::find_channel(const std::string &name)
+{
+	for(size_t i = 0; i < _channels.size(); i++)
+	{
+		if(_channels[i]->get_name() == name)
+			return (_channels[i]);
+	}
+	return NULL;
+	
+}
+
+Channel* Server::add_channel(std::string &name)
+{
+	Channel *chan = new Channel(name);
+	try
+	{
+		_channels.push_back(chan);
+	}
+	catch (...)
+	{
+		delete chan;
+		throw;
+	}
+	return (chan);
 }

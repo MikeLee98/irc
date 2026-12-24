@@ -6,7 +6,7 @@
 #    By: adores <adores@student.42.fr>              +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/19 21:39:38 by Mario             #+#    #+#              #
-#    Updated: 2026/12/21 11:42:27 by adores           ###   ########.fr        #
+#    Updated: 2026/12/23 12:43:17 by adores           ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -14,7 +14,7 @@ NAME	= ircserv
 CXX		= c++
 CXXFLAGS = -Wall -Wextra -Werror -std=c++98
 CPPFLAGS = -Isrc -Isrc/server -Isrc/channel -Isrc/client -Isrc/commands -Isrc/parsing -Isrc/server/commands
-OBJS	= obj/main.o obj/Server.o obj/Client.o obj/Parser.o obj/RegistrationCommands.o obj/Channel.o
+OBJS	= obj/main.o obj/Server.o obj/Client.o obj/Parser.o obj/RegistrationCommands.o obj/Channel.o obj/ChannelCommands.o
 
 all: $(NAME)
 
@@ -38,6 +38,10 @@ obj/Channel.o: src/channel/Channel.cpp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
 obj/RegistrationCommands.o: src/server/commands/RegistrationCommands.cpp
+	mkdir -p obj
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+obj/ChannelCommands.o: src/server/commands/ChannelCommands.cpp
 	mkdir -p obj
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
 
