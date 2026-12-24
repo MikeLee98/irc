@@ -251,9 +251,12 @@ void    Server::broadcast_message(Client& client, const std::string& command, co
     std::string msg = userstr + " " + command + " " + params;
     std::set<Client*> recips;
 	std::vector<Channel *> channels;
-	for (size_t i = 0; i < channels[i]->get_members().size();i++){
-		for (size_t j = 0 ; j < channels[i]->get_members().size(); j++){
-			recips.insert(channels[i]->get_members()[j]);
+	if (channels.size()){
+	
+		for (size_t i = 0; i < channels[i]->get_members().size();i++){
+			for (size_t j = 0 ; j < channels[i]->get_members().size(); j++){
+				recips.insert(channels[i]->get_members()[j]);
+			}
 		}
 	}
 	recips.insert(&client);
