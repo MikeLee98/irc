@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Client.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
+/*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 21:31:44 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/17 17:10:51 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/24 11:26:33 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -128,4 +128,9 @@ void Client::set_discon_flag(bool value)
 
 std::vector<Channel *>&  Client::get_client_channels(){
 	return _channels;
+}
+
+std::string Client::get_prefix() const
+{
+	return (":" + _nickname + "!" + _username + "@localhost");
 }
