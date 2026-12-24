@@ -6,7 +6,7 @@
 /*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/08 21:31:35 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/22 10:10:04 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/24 11:26:25 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,6 +59,7 @@ class Client
 		void set_auth_flag(bool value);
 		void set_discon_flag(bool value);
 		void set_regist_flag(bool value);
+		std::string get_prefix() const;
 	};
 
 #endif

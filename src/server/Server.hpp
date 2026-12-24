@@ -6,7 +6,7 @@
 /*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:03:59 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/23 12:39:32 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/24 10:36:48 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,6 +56,7 @@ class Server
 		bool	client_nick_taken(const std::string& name) const;
 		Channel *find_channel(const std::string &name);
 		Channel* add_channel(std::string &name);
+		Client *find_nick(const std::string &nick);
 
 };
 

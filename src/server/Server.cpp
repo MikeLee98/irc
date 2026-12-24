@@ -6,7 +6,7 @@
 /*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/23 12:48:25 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/24 11:40:34 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -275,7 +275,6 @@ Channel* Server::find_channel(const std::string &name)
 			return (_channels[i]);
 	}
 	return NULL;
-	
 }
 
 Channel* Server::add_channel(std::string &name)
@@ -291,4 +290,14 @@ Channel* Server::add_channel(std::string &name)
 		throw;
 	}
 	return (chan);
+}
+
+Client * Server::find_nick(const std::string &nick)
+{
+	for(std::map<int, Client *>::iterator it = _client_lst.begin(); it != _client_lst.end(); ++it)
+	{
+		if(it->second->get_nickname() == nick)
+			return(it->second);
+	}
+	return NULL;
 }
