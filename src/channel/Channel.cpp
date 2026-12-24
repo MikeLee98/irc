@@ -2,9 +2,10 @@
 #include "client/Client.hpp"
 #include "server/Server.hpp"
 
-Channel::Channel(const std::string &name) :_name(name), _lim_max(0), _invite_only(false), _topic_locked(false)
+Channel::Channel(const std::string &name) :_name(name), _lim_max(0), _invite_only(false)
 {
-
+	_topic.locked = false;
+	_topic.setAt = 0;
 }
 
 Channel::~Channel(){}
@@ -21,7 +22,7 @@ const std::string &Channel::get_name() const
 
 const std::string &Channel::get_topic() const
 {
-	return(this->_topic);
+	return(this->_topic.topic);
 }
 
 size_t Channel::get_limit() const
@@ -41,7 +42,7 @@ bool Channel::is_invite_only() const
 
 bool Channel::is_topic_locked() const
 {
-	return(this->_topic_locked);
+	return(this->_topic.locked);
 }
 
 void Channel::set_pass(const std::string &pass)
@@ -51,7 +52,7 @@ void Channel::set_pass(const std::string &pass)
 
 void Channel::set_topic(const std::string &topic)
 {
-	this->_topic = topic;
+	this->_topic.topic = topic;
 }
 
 bool Channel::is_member(Client *client) const
