@@ -169,6 +169,133 @@ static void	handle_topic(Server *server, Client& client, Command& cmd){
 	return ;
 }
 
+bool	is_valid_flag(char c){
+	return (c == 'i' || c == 't' || c == 'k' || c == 'o' || c == 'l');
+}
+
+static void	update_invite(Server *server, Client& client, Channel *channel, std::string flag){
+	if (!channel->is_admin(&client)){
+		server->send_numeric(client, ERR_CHANOPRIVSNEEDED, channel->get_name(), "You're not channel operator");
+		return ;
+	}
+	if (flag[0] == '+')
+	{
+		if (channel->is_invite_only()) return ;
+		channel->set_invite_only(true);
+	}
+	else
+	{
+		if (!channel->is_invite_only())	 return ;
+		channel->set_invite_only(false);
+	}
+	std::string msg;
+	msg = client.get_prefix() + " MODE " + channel->get_name() + " " + flag;
+	channel->broadcast_msg(*server, msg, NULL);
+	return ;
+}
+
+static void	update_password(Server *server, Client& client, Channel *channel, std::string& flag, std::string& password){
+	if (!channel->is_admin(&client)){
+		server->send_numeric(client, ERR_CHANOPRIVSNEEDED, channel->get_name(), "You're not channel operator");
+		return ;
+	}
+	if (password.empty()){
+		server->send_numeric(client, ERR_NEEDMOREPARAMS, "MODE", ":Missing password");
+		return ;
+	}
+	if (channel->is_pass_protected()){
+		if (password != channel->get_pass()) {
+			server->send_numeric(client, ERR_NEEDMOREPARAMS, "MODE", ":Invalid password");
+			return ;
+		}
+	}
+	std::string msg;
+	if (flag[0] == '-'){
+		if (!channel->is_pass_protected()) return ;
+		channel->set_pass("", false);
+		msg = client.get_prefix() + " MODE " + channel->get_name() + " -k";
+	}
+	if (flag[0] == '+'){
+		if (channel->is_pass_protected()) {
+			msg = ":localhost PRIVMSG " + client.get_nickname() + " :Channel key is already set";
+			server->send_to_client(client, msg);
+			return ;
+		}
+		channel->set_pass(password, true);
+		msg = client.get_prefix() + " MODE " + channel->get_name() + " +k " + password;
+	}
+	channel->broadcast_msg(*server, msg, NULL);
+	return ;
+}
+
+#include <iostream>
+static int handle_mode_commands(Server* server, Client& client, Channel *channel, std::string flag, std::string param){
+
+	std::cout << "Flag: " << flag << " : params: " << param << std::endl;
+	if (flag[1] == 'i'){
+		update_invite(server, client, channel, flag);
+		return 0;
+	}
+	if (flag[1] == 'k'){
+		update_password(server, client, channel, flag, param);
+		return 1;
+	}
+	return 0;
+}
+
+static void	handle_modestring(Server* server, Client& client, Command& cmd, Channel *channel){
+	if (cmd.params.size() < 2) return ;
+	std::string& flags = cmd.params[1];
+	char op = '+';
+	size_t	m_pidx = 2;
+	std::string param;
+	for (size_t i = 0; i < flags.size();i++){
+		if (flags[i] == '+' || flags[i] == '-') op = flags[i];
+		if (is_valid_flag(flags[i])){
+			if (m_pidx < cmd.params.size())
+				param = cmd.params[m_pidx];
+			else
+				param = "";
+			std::string flag;
+			flag = flag + op + flags[i];
+			std::cout << "flag: " << flag << std::endl;
+			m_pidx += handle_mode_commands(server, client, channel, flag, param);
+		}
+
+	}
+}
+
+static void	handle_mode(Server* server, Client& client, Command& cmd){
+	if (!cmd.params.size() || !cmd.params[0].size()){
+		//Mode Not enough parameters.
+		server->send_numeric(client, ERR_NEEDMOREPARAMS, "MODE", "Need more parameters");
+		return ;
+	}
+	// if ( == 0) {
+	// 	return ; // not enough parameter error and return
+	// }
+ 	if (cmd.params[0][0] != '#' && cmd.params[0][0] != '&'){
+		std::string msg = ":localhost PRIVMSG " + client.get_nickname() + "This server does not support user modes";
+		server->send_to_client(client, msg);
+		return ; // we do not have user modes in this project so we ignore.
+	}
+	if (cmd.params.size() == 1){
+		// if channel exists -> return 
+		/*
+			Channel # modes: +ptnk [car] (car = channel key its optional)
+			Channel # created on Fri Dec 25 15:05:25 2026
+		*/
+	}
+	Channel *chan = server->find_channel(cmd.params[0]);
+	if (!chan){
+		// ERR_NOSUCHCHANNEL
+		server->send_numeric(client, ERR_NOSUCHCHANNEL, cmd.params[0], "No such channel");
+		return ;
+	}	
+	handle_modestring(server, client, cmd, chan);
+	return ;
+}
+
 int Server::handle_channel_commands(Client &client, Command &cmd)
 {
 	if (cmd.name == "JOIN")
@@ -183,6 +310,10 @@ int Server::handle_channel_commands(Client &client, Command &cmd)
 	}
 	else if (cmd.name == "TOPIC"){
 		handle_topic(this, client, cmd);
+		return 1;
+	}
+	else if (cmd.name == "MODE"){
+		handle_mode(this, client, cmd);
 		return 1;
 	}
 	return (0);

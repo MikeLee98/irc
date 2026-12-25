@@ -7,6 +7,7 @@
 
 class Channel;
 
+#define ERR_CHANOPRIVSNEEDED 482
 #define ERR_UNKNOWNERROR 400
 
 #define ERR_NEEDMOREPARAMS 461
@@ -33,4 +34,9 @@ class Channel;
 #define RPL_TOPIC 332
 #define RPL_NOTOPIC 331
 #define RPL_TOPICWHOTIME 333
+
+
+// mode
+#define ERR_NOSUCHCHANNEL 403
+#define ERR_INVALIDMODEPARAM 696
 #endif

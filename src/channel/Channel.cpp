@@ -2,8 +2,13 @@
 #include "client/Client.hpp"
 #include "server/Server.hpp"
 
-Channel::Channel(const std::string &name) :_name(name), _lim_max(0), _invite_only(false)
+Channel::Channel(const std::string &name) :_name(name), _lim_max(0), _created_at(std::time(NULL))
 {
+	_mode.invite_only = false;
+	_mode.topic_rest = false;
+	_mode.pass_protected = false;
+	_mode.user_limit = false;
+
 	_topic.locked = false;
 	_topic.setAt = 0;
 }
@@ -35,19 +40,21 @@ std::string Channel::get_pass() const
 	return(this->_pass);
 }
 
-bool Channel::is_invite_only() const
-{
-	return(this->_invite_only);
-}
 
-bool Channel::is_topic_locked() const
-{
-	return(this->_topic.locked);
-}
+// bool Channel::is_topic_locked() const
+// {
+// 	return(this->_topic.locked);
+// }
 
-void Channel::set_pass(const std::string &pass)
+void Channel::set_pass(const std::string &pass, bool state)
 {
+	this->_mode.pass_protected = state;
 	this->_pass = pass;
+}
+
+bool Channel::is_pass_protected() const
+{
+	return this->_mode.pass_protected;
 }
 
 void Channel::set_topic(const std::string &topic)
@@ -146,4 +153,16 @@ const std::string& Channel::get_topic_setter() const {
 
 const time_t& Channel::get_topic_setat() const {
 	return this->_topic.setAt;
+}
+
+const time_t& Channel::get_created_at() const{
+	return this->_created_at;
+}
+
+void Channel::set_invite_only(bool state){
+	this->_mode.invite_only = state;
+}
+bool Channel::is_invite_only() const
+{
+	return(this->_mode.invite_only);
 }
