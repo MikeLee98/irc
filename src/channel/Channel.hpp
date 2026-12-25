@@ -54,6 +54,9 @@ class Channel
 		bool is_empty() const;
 		void broadcast_msg(Server &server, const std::string &msg, Client *except);
 		std::string names_list() const;
+		void set_topic_setter(const std::string& name, time_t time);
+		const std::string& get_topic_setter() const;
+		const time_t& get_topic_setat() const;
 };
 
 

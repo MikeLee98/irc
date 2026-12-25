@@ -65,8 +65,10 @@ static void handle_join(Server *server, Client& client, Command& cmd)
 	}
 	std::string msg = client.get_prefix() + " JOIN " + chan->get_name();
 	chan->broadcast_msg(*server, msg, NULL);
-	if(!chan->get_topic().empty())
-		server->send_numeric(client, RPL_TOPIC, chan->get_name(), chan->get_topic());
+	if(chan->get_topic().empty())
+		server->reply_notopic(client, *chan);
+	else
+		server->reply_topic(client, *chan);
 	server->send_numeric(client, RPL_NAMREPLY, "= " + chan->get_name(), chan->names_list());
 	server->send_numeric(client, RPL_ENDOFNAMES, chan->get_name(), "End of /NAMES list");
 }
@@ -121,10 +123,18 @@ static void	handle_set_topic(Server *server, Client& client, Command& cmd, Chann
 		return ;
 	}
 	*/ 
+	if (cmd.params[1] == ":")
+		chan->set_topic("");
+	else
+		chan->set_topic(cmd.params[1]);
+	chan->set_topic_setter(client.get_nickname(), std::time(NULL));
+
+	std::string bmsg = client.get_prefix() + " TOPIC " + chan->get_name() + " :" + chan->get_topic();
+	chan->broadcast_msg(*server, bmsg, NULL);
 	return ;
 }
 
-static void	handle_show_topic(Server *server, Client& client, Command& cmd, Channel *chan){
+static void	handle_show_topic(Server *server, Client& client, Channel *chan){
 	if (chan->get_topic().empty())
 		server->reply_notopic(client, *chan);
 	else
@@ -148,9 +158,9 @@ static void	handle_topic(Server *server, Client& client, Command& cmd){
 		return ;
 	}
 
-	if (cmd.params.size() == 2){
-		handle_show_topic(server,client, cmd, chan);
-	}else if (cmd.params.size() == 3){
+	if (cmd.params.size() == 1){
+		handle_show_topic(server,client, chan);
+	}else if (cmd.params.size() == 2){
 		handle_set_topic(server, client, cmd, chan);
 	}
 	else {

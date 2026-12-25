@@ -133,3 +133,17 @@ std::string Channel::names_list() const
 	}
 	return result;
 }
+
+void	Channel::set_topic_setter(const std::string& name, time_t time){
+	this->_topic.setter = name;
+	this->_topic.setAt = time;
+	return ;
+}
+const std::string& Channel::get_topic_setter() const {
+	return this->_topic.setter;
+}
+
+
+const time_t& Channel::get_topic_setat() const {
+	return this->_topic.setAt;
+}

@@ -32,5 +32,5 @@ class Channel;
 #define ERR_CHANOPRIVSNEEDED 482
 #define RPL_TOPIC 332
 #define RPL_NOTOPIC 331
-
+#define RPL_TOPICWHOTIME 333
 #endif
