@@ -63,10 +63,12 @@ static void handle_join(Server *server, Client& client, Command& cmd)
 		}
 		chan->add_member(&client);
 	}
-	std::string msg = client.get_prefix() + "JOIN " + chan->get_name();
+	std::string msg = client.get_prefix() + " JOIN " + chan->get_name();
 	chan->broadcast_msg(*server, msg, NULL);
-	if(!chan->get_topic().empty())
-		server->send_numeric(client, RPL_TOPIC, chan->get_name(), chan->get_topic());
+	if(chan->get_topic().empty())
+		server->reply_notopic(client, *chan);
+	else
+		server->reply_topic(client, *chan);
 	server->send_numeric(client, RPL_NAMREPLY, "= " + chan->get_name(), chan->names_list());
 	server->send_numeric(client, RPL_ENDOFNAMES, chan->get_name(), "End of /NAMES list");
 }
@@ -113,6 +115,59 @@ static void handle_privmsg(Server *server, Client& client, Command& cmd)
 	}	
 }
 
+// TOPIC #channame topic
+static void	handle_set_topic(Server *server, Client& client, Command& cmd, Channel *chan){
+	/*
+	if topic mode is +t and client != operator{
+		send_numeric(client, ERR_CHANOPRIVSNEEDED, cmd.params[0], "You're not channel operator");
+		return ;
+	}
+	*/ 
+	if (cmd.params[1] == ":")
+		chan->set_topic("");
+	else
+		chan->set_topic(cmd.params[1]);
+	chan->set_topic_setter(client.get_nickname(), std::time(NULL));
+
+	std::string bmsg = client.get_prefix() + " TOPIC " + chan->get_name() + " :" + chan->get_topic();
+	chan->broadcast_msg(*server, bmsg, NULL);
+	return ;
+}
+
+static void	handle_show_topic(Server *server, Client& client, Channel *chan){
+	if (chan->get_topic().empty())
+		server->reply_notopic(client, *chan);
+	else
+		server->reply_topic(client, *chan);
+	return ;
+}
+
+static void	handle_topic(Server *server, Client& client, Command& cmd){
+	if (!cmd.params.size()){
+		server->send_numeric(client, ERR_NEEDMOREPARAMS, "TOPIC", "Not enough parameters");
+		return ;
+	}
+
+	Channel *chan = server->find_channel(cmd.params[0]);
+	if (!chan){
+		server->send_numeric(client, ERR_NOSUCHCHANNEL, cmd.params[0], "No such channel");
+		return ;
+	}
+	if (!chan->is_member(&client)){
+		server->send_numeric(client, ERR_NOTONCHANNEL, cmd.params[0], "You're not on that channel");
+		return ;
+	}
+
+	if (cmd.params.size() == 1){
+		handle_show_topic(server,client, chan);
+	}else if (cmd.params.size() == 2){
+		handle_set_topic(server, client, cmd, chan);
+	}
+	else {
+		server->send_numeric(client, ERR_UNKNOWNERROR, "TOPIC", "Invalid parameter size");
+	}
+	return ;
+}
 
 int Server::handle_channel_commands(Client &client, Command &cmd)
 {
@@ -125,6 +180,10 @@ int Server::handle_channel_commands(Client &client, Command &cmd)
 	{
 		handle_privmsg(this, client, cmd);
 		return (1);
+	}
+	else if (cmd.name == "TOPIC"){
+		handle_topic(this, client, cmd);
+		return 1;
 	}
 	return (0);
 }

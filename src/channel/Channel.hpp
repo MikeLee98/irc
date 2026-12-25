@@ -4,22 +4,31 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <ctime>
 
 class Client;
 class Server;
+
+typedef struct s_Topic {
+	std::time_t	setAt;
+	std::string	topic;
+	std::string setter;
+	bool		locked;
+}	Topic;
 
 class Channel
 {
 	private:
 		std::string	_name;
-		std::string	_topic;
+		//std::string	_topic;
 		size_t		_lim_max;
 		std::string	_pass;
 		std::vector<Client*> _members;
 		std::vector<Client*> _admins;
 		std::vector<Client*> _invited;
 		bool _invite_only;
-		bool _topic_locked;
+		//bool _topic_locked;
+		Topic	_topic;
 		Channel();
 		Channel(const Channel &other);
 		Channel &operator=(const Channel &other);
@@ -45,6 +54,9 @@ class Channel
 		bool is_empty() const;
 		void broadcast_msg(Server &server, const std::string &msg, Client *except);
 		std::string names_list() const;
+		void set_topic_setter(const std::string& name, time_t time);
+		const std::string& get_topic_setter() const;
+		const time_t& get_topic_setat() const;
 };
 
 

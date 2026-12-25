@@ -58,6 +58,11 @@ class Server
 		Channel* add_channel(std::string &name);
 		Client *find_nick(const std::string &nick);
 
+		//replies
+		void	show_topic_whotime(Client& client, Channel& channel);
+		void	reply_topic(Client& client, Channel& channel);
+		void	reply_notopic(Client& client, Channel& channel);
+
 };
 
 #endif

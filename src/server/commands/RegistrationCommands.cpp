@@ -22,7 +22,7 @@ static void    handle_pass(Server   *server, Client& client, Command& cmd, std::
         }
         if (cmd.params.size() != 1)
         {
-            server->send_numeric(client, ERR_NEEDMOREPARAMS, "", "Not enough parameters");
+            server->send_numeric(client, ERR_NEEDMOREPARAMS, "PASS", "Not enough parameters");
             return ;
         }
         if (cmd.params[0] != pass) {
@@ -65,7 +65,7 @@ static void handle_user(Server *server, Client& client, Command& cmd)
         }
         if (cmd.params.size() != 4 || cmd.params[0].empty() || cmd.params[3].empty())
         {
-            server->send_numeric(client, ERR_NEEDMOREPARAMS, "", "Not enough parameters");
+            server->send_numeric(client, ERR_NEEDMOREPARAMS, "USER", "Not enough parameters");
             return ;
         }
         client.set_username(cmd.params[0]);
