@@ -2,9 +2,15 @@
 #include "client/Client.hpp"
 #include "server/Server.hpp"
 
-Channel::Channel(const std::string &name) :_name(name), _lim_max(0), _invite_only(false), _topic_locked(false)
+Channel::Channel(const std::string &name) :_name(name), _lim_max(0), _created_at(std::time(NULL))
 {
+	_mode.invite_only = false;
+	_mode.topic_rest = false;
+	_mode.pass_protected = false;
+	_mode.user_limit = false;
 
+	_topic.locked = false;
+	_topic.setAt = 0;
 }
 
 Channel::~Channel(){}
@@ -21,7 +27,7 @@ const std::string &Channel::get_name() const
 
 const std::string &Channel::get_topic() const
 {
-	return(this->_topic);
+	return(this->_topic.topic);
 }
 
 size_t Channel::get_limit() const
@@ -34,24 +40,26 @@ std::string Channel::get_pass() const
 	return(this->_pass);
 }
 
-bool Channel::is_invite_only() const
-{
-	return(this->_invite_only);
-}
 
-bool Channel::is_topic_locked() const
-{
-	return(this->_topic_locked);
-}
+// bool Channel::is_topic_locked() const
+// {
+// 	return(this->_topic.locked);
+// }
 
-void Channel::set_pass(const std::string &pass)
+void Channel::set_pass(const std::string &pass, bool state)
 {
+	this->_mode.pass_protected = state;
 	this->_pass = pass;
+}
+
+bool Channel::is_pass_protected() const
+{
+	return this->_mode.pass_protected;
 }
 
 void Channel::set_topic(const std::string &topic)
 {
-	this->_topic = topic;
+	this->_topic.topic = topic;
 }
 
 bool Channel::is_member(Client *client) const
@@ -131,4 +139,30 @@ std::string Channel::names_list() const
 		result += _members[i]->get_nickname();
 	}
 	return result;
+}
+
+void	Channel::set_topic_setter(const std::string& name, time_t time){
+	this->_topic.setter = name;
+	this->_topic.setAt = time;
+	return ;
+}
+const std::string& Channel::get_topic_setter() const {
+	return this->_topic.setter;
+}
+
+
+const time_t& Channel::get_topic_setat() const {
+	return this->_topic.setAt;
+}
+
+const time_t& Channel::get_created_at() const{
+	return this->_created_at;
+}
+
+void Channel::set_invite_only(bool state){
+	this->_mode.invite_only = state;
+}
+bool Channel::is_invite_only() const
+{
+	return(this->_mode.invite_only);
 }

@@ -6,7 +6,7 @@
 /*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:03:59 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/28 10:18:31 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/28 11:26:18 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,6 +59,12 @@ class Server
 		Channel* add_channel(std::string &name);
 		Client *find_nick(const std::string &nick);
 		void	remove_channel(Channel *channel);
+
+		//replies
+		void	show_topic_whotime(Client& client, Channel& channel);
+		void	reply_topic(Client& client, Channel& channel);
+		void	reply_notopic(Client& client, Channel& channel);
+
 };
 
 #endif

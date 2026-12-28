@@ -6,7 +6,7 @@
 /*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/28 10:43:56 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/28 11:26:08 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -247,8 +247,7 @@ bool Server::client_nick_taken(const std::string& name) const{
 }
 
 void    Server::broadcast_message(Client& client, const std::string& command, const std::string& params){
-    std::string userstr = ":" + client.get_username() + "!" + "@localhost";
-    std::string msg = userstr + " " + command + " " + params;
+    std::string msg = client.get_prefix()+ " " + command + " " + params;
     std::set<Client*> recips;
 	std::vector<Channel *> channels;
 	if (channels.size()){
@@ -309,4 +308,27 @@ void	Server::remove_channel(Channel *channel)
 		return ;
 	_channels.erase(it);
 	delete channel;
+}
+// server replies
+
+void	Server::show_topic_whotime(Client& client, Channel& channel){
+	if (channel.get_topic_setat()) {
+		std::ostringstream param;
+		param << channel.get_topic_setter() << " " << channel.get_topic_setat();
+		this->send_numeric(client, RPL_TOPICWHOTIME, channel.get_name(), param.str());
+	}
+	return ;
+}
+
+void	Server::reply_topic(Client& client, Channel& channel){
+	//std::string topicstr = channel.get_topic();
+//	if (topicstr.empty()) topicstr = "No topic is set";
+	this->send_numeric(client, RPL_TOPIC, channel.get_name(), channel.get_topic());
+	this->show_topic_whotime(client, channel);
+}
+
+
+void	Server::reply_notopic(Client& client, Channel& channel){
+	this->send_numeric(client, RPL_NOTOPIC, channel.get_name(), "No topic is set");
+	this->show_topic_whotime(client, channel);
 }
