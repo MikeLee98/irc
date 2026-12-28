@@ -113,6 +113,34 @@ static void handle_privmsg(Server *server, Client& client, Command& cmd)
 	}	
 }
 
+//Parameters: <channel>{,<channel>} [<reason>]
+static void handle_part(Server *server, Client& client, Command& cmd)
+{
+	if(cmd.params.empty())
+	{
+		server->send_numeric(client, ERR_NEEDMOREPARAMS, "PART", "Not enough parameters");
+		return;
+	}
+	const std::string &target = cmd.params[0];
+	Channel *chan = server->find_channel(target);
+	if(!chan)
+	{
+		server->send_numeric(client, ERR_NOSUCHCHANNEL, cmd.params[0], "No such channel");
+		return;
+	}
+	if(!chan->is_member(&client))
+	{
+		server->send_numeric(client, ERR_NOTONCHANNEL, cmd.params[0], "You're not on that channel");
+		return;
+	}
+	std::string msg = client.get_prefix() + " PART " + chan->get_name();
+	if (cmd.params.size() > 1 && !cmd.params[1].empty())
+		msg += " :" + cmd.params[1];
+	chan->broadcast_msg(*server, msg, NULL);
+	chan->remove_member(&client);
+	if(chan->is_empty())
+		server->remove_channel(chan);
+}
 
 int Server::handle_channel_commands(Client &client, Command &cmd)
 {
@@ -124,6 +152,11 @@ int Server::handle_channel_commands(Client &client, Command &cmd)
 	else if (cmd.name == "PRIVMSG")
 	{
 		handle_privmsg(this, client, cmd);
+		return (1);
+	}
+	else if (cmd.name == "PART")
+	{
+		handle_part(this, client, cmd);
 		return (1);
 	}
 	return (0);

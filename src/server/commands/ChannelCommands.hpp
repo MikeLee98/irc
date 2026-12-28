@@ -24,5 +24,6 @@ class Channel;
 #define ERR_NOTEXTTOSEND 412
 #define ERR_CANNOTSENDTOCHAN 404
 #define ERR_NOSUCHNICK 401
+#define ERR_NOTONCHANNEL 442
 
 #endif
