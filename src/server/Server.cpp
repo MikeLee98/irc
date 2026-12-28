@@ -321,8 +321,6 @@ void	Server::show_topic_whotime(Client& client, Channel& channel){
 }
 
 void	Server::reply_topic(Client& client, Channel& channel){
-	//std::string topicstr = channel.get_topic();
-//	if (topicstr.empty()) topicstr = "No topic is set";
 	this->send_numeric(client, RPL_TOPIC, channel.get_name(), channel.get_topic());
 	this->show_topic_whotime(client, channel);
 }
@@ -331,4 +329,13 @@ void	Server::reply_topic(Client& client, Channel& channel){
 void	Server::reply_notopic(Client& client, Channel& channel){
 	this->send_numeric(client, RPL_NOTOPIC, channel.get_name(), "No topic is set");
 	this->show_topic_whotime(client, channel);
+}
+void	Server::reply_client_registration(Client& client)
+{
+	std::string msg = "Welcome to the localhost Network, " + client.get_prefix(); 
+	this->send_numeric(client, 001, "", msg);
+	this->send_numeric(client, 002, "", msg);
+	this->send_numeric(client, 003, "", msg);
+	this->send_numeric(client, 004, "", msg);
+
 }

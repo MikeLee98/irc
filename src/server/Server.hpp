@@ -64,6 +64,7 @@ class Server
 		void	show_topic_whotime(Client& client, Channel& channel);
 		void	reply_topic(Client& client, Channel& channel);
 		void	reply_notopic(Client& client, Channel& channel);
+		void	reply_client_registration(Client& client);
 
 };
 

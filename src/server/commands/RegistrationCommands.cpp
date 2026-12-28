@@ -88,8 +88,8 @@ int Server::handle_client_registration(Client& client, Command& cmd){
         handle_user(this, client, cmd);
     if (!registered && client.get_auth_flag() && client.get_regist_flag()){
         // send welcome message.
+		this->reply_client_registration(client);
     }
-
     return 1;
 }
 // nick!user@localhost
