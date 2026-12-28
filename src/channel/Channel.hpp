@@ -61,16 +61,21 @@ class Channel
 		std::string names_list() const;
 		void set_topic_setter(const std::string& name, time_t time);
 		
+		// MODE related
 		bool is_invite_only() const;
+		bool is_pass_protected() const;
 		void set_invite_only(bool state);
+		bool is_topic_restricted() const;	
+		void set_topic_restricted(bool state);	
 		
+		// TOPIC
 		const std::string& get_topic_setter() const;
 		const time_t& get_topic_setat() const;
 		const time_t& get_created_at() const;
 		
+		// PASS
 		std::string get_pass() const;
 		void set_pass(const std::string &pass, bool state);
-		bool is_pass_protected() const;
 	};
 	
 	

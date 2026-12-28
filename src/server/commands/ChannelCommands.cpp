@@ -173,11 +173,7 @@ bool	is_valid_flag(char c){
 	return (c == 'i' || c == 't' || c == 'k' || c == 'o' || c == 'l');
 }
 
-static void	update_invite(Server *server, Client& client, Channel *channel, std::string flag){
-	if (!channel->is_admin(&client)){
-		server->send_numeric(client, ERR_CHANOPRIVSNEEDED, channel->get_name(), "You're not channel operator");
-		return ;
-	}
+static void	update_invite(Server *server, Client& client, Channel *channel, const std::string flag){
 	if (flag[0] == '+')
 	{
 		if (channel->is_invite_only()) return ;
@@ -194,11 +190,7 @@ static void	update_invite(Server *server, Client& client, Channel *channel, std:
 	return ;
 }
 
-static void	update_password(Server *server, Client& client, Channel *channel, std::string& flag, std::string& password){
-	if (!channel->is_admin(&client)){
-		server->send_numeric(client, ERR_CHANOPRIVSNEEDED, channel->get_name(), "You're not channel operator");
-		return ;
-	}
+static void	update_password(Server *server, Client& client, Channel *channel, std::string& flag, const std::string& password){
 	if (password.empty()){
 		server->send_numeric(client, ERR_NEEDMOREPARAMS, "MODE", ":Missing password");
 		return ;
@@ -228,10 +220,25 @@ static void	update_password(Server *server, Client& client, Channel *channel, st
 	return ;
 }
 
-#include <iostream>
+static void	update_topic_mode(Server *server, Client& client, Channel *channel, const std::string& flag)
+{
+	if (channel->is_topic_restricted() && flag[0] == '+') return ;
+	if (!channel->is_topic_restricted() && flag[0] == '-') return ;
+	bool state;
+	if (flag[0] == '+')
+		state = true;
+	else 
+		state = false;
+	channel->set_topic_restricted(state);
+	std::string msg = client.get_prefix() + " MODE " + channel->get_name() + flag;
+	channel->broadcast_msg(*server, msg, NULL);
+	return ;
+}
+
+#include <iostream> // optional
 static int handle_mode_commands(Server* server, Client& client, Channel *channel, std::string flag, std::string param){
 
-	std::cout << "Flag: " << flag << " : params: " << param << std::endl;
+	std::cout << "Flag: " << flag << " : params: " << param << std::endl; // optional
 	if (flag[1] == 'i'){
 		update_invite(server, client, channel, flag);
 		return 0;
@@ -239,6 +246,10 @@ static int handle_mode_commands(Server* server, Client& client, Channel *channel
 	if (flag[1] == 'k'){
 		update_password(server, client, channel, flag, param);
 		return 1;
+	}
+	if (flag[1] == 't'){
+		update_topic_mode(server, client, channel, flag);
+		return 0;
 	}
 	return 0;
 }
@@ -292,6 +303,10 @@ static void	handle_mode(Server* server, Client& client, Command& cmd){
 		server->send_numeric(client, ERR_NOSUCHCHANNEL, cmd.params[0], "No such channel");
 		return ;
 	}	
+	if (!chan->is_admin(&client)){
+		server->send_numeric(client, ERR_CHANOPRIVSNEEDED, chan->get_name(), "You're not channel operator");
+		return ;
+	}
 	handle_modestring(server, client, cmd, chan);
 	return ;
 }

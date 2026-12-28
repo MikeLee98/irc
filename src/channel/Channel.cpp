@@ -166,3 +166,10 @@ bool Channel::is_invite_only() const
 {
 	return(this->_mode.invite_only);
 }
+
+bool Channel::is_topic_restricted() const	{
+	return this->_mode.topic_rest;
+}
+void Channel::set_topic_restricted(bool state){
+	this->_mode.topic_rest = state;
+}
