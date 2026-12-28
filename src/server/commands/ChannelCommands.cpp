@@ -258,15 +258,15 @@ static void	update_topic_mode(Server *server, Client& client, Channel *channel, 
 	else 
 		state = false;
 	channel->set_topic_restricted(state);
-	std::string msg = client.get_prefix() + " MODE " + channel->get_name() + flag;
+	std::string msg = client.get_prefix() + " MODE " + channel->get_name() + " " + flag;
 	channel->broadcast_msg(*server, msg, NULL);
 	return ;
 }
 
-#include <iostream> // optional
+#include <iostream> //delete later
 static int handle_mode_commands(Server* server, Client& client, Channel *channel, std::string flag, std::string param){
 
-	std::cout << "Flag: " << flag << " : params: " << param << std::endl; // optional
+	std::cout << "Flag: " << flag << " : params: " << param << std::endl; //delete later 
 	if (flag[1] == 'i'){
 		update_invite(server, client, channel, flag);
 		return 0;
@@ -278,6 +278,9 @@ static int handle_mode_commands(Server* server, Client& client, Channel *channel
 	if (flag[1] == 't'){
 		update_topic_mode(server, client, channel, flag);
 		return 0;
+	}
+	if (flag[1] == 'o'){
+		update_operator(server, client, channel, flag);
 	}
 	return 0;
 }
@@ -310,20 +313,10 @@ static void	handle_mode(Server* server, Client& client, Command& cmd){
 		server->send_numeric(client, ERR_NEEDMOREPARAMS, "MODE", "Need more parameters");
 		return ;
 	}
-	// if ( == 0) {
-	// 	return ; // not enough parameter error and return
-	// }
  	if (cmd.params[0][0] != '#' && cmd.params[0][0] != '&'){
-		std::string msg = ":localhost PRIVMSG " + client.get_nickname() + "This server does not support user modes";
-		server->send_to_client(client, msg);
-		return ; // we do not have user modes in this project so we ignore.
-	}
-	if (cmd.params.size() == 1){
-		// if channel exists -> return 
-		/*
-			Channel # modes: +ptnk [car] (car = channel key its optional)
-			Channel # created on Fri Dec 25 15:05:25 2026
-		*/
+		std::string param = "MODE " + cmd.params[0]; 
+		server->send_numeric(client, ERR_UNKNOWNERROR, param, "This server does not support user modes.");
+		return ;
 	}
 	Channel *chan = server->find_channel(cmd.params[0]);
 	if (!chan){
@@ -331,6 +324,13 @@ static void	handle_mode(Server* server, Client& client, Command& cmd){
 		server->send_numeric(client, ERR_NOSUCHCHANNEL, cmd.params[0], "No such channel");
 		return ;
 	}	
+	if (cmd.params.size() == 1){
+		// if channel exists -> return 
+		/*
+			Channel # modes: +ptnk [car] (car = channel key its optional)
+			Channel # created on Fri Dec 25 15:05:25 2026
+		*/
+	}
 	if (!chan->is_admin(&client)){
 		server->send_numeric(client, ERR_CHANOPRIVSNEEDED, chan->get_name(), "You're not channel operator");
 		return ;
@@ -366,5 +366,3 @@ int Server::handle_channel_commands(Client &client, Command &cmd)
 	}
 	return (0);
 }
-
-

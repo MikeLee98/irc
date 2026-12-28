@@ -229,12 +229,12 @@ void Server::send_to_client(Client &client, const std::string &msg)
 	}
 }
 
-void Server::send_numeric(Client &client, int numval, const std::string& params, const std::string &msg){
+void Server::send_numeric(Client &client, const char *numval, const std::string& params, const std::string &msg){
 	std::string nickname = client.get_nickname();
 	if (!nickname.size()) nickname = "*";
-	std::ostringstream numeric_msg;
-	numeric_msg << ":localhost " << numval << " " << nickname << " " << params << " :" << msg;
-	this->send_to_client(client, numeric_msg.str());
+	std::string numeric_msg;
+	numeric_msg = ":localhost " + std::string(numval) + " " + nickname + " " + params + " :" + msg;
+	this->send_to_client(client, numeric_msg);
 	return ;
 }
 
@@ -333,9 +333,9 @@ void	Server::reply_notopic(Client& client, Channel& channel){
 void	Server::reply_client_registration(Client& client)
 {
 	std::string msg = "Welcome to the localhost Network, " + client.get_prefix(); 
-	this->send_numeric(client, 001, "", msg);
-	this->send_numeric(client, 002, "", msg);
-	this->send_numeric(client, 003, "", msg);
-	this->send_numeric(client, 004, "", msg);
+	this->send_numeric(client, "001", "", msg);
+	this->send_numeric(client, "002", "", msg);
+	this->send_numeric(client, "003", "", msg);
+	this->send_numeric(client, "004", "", msg);
 
 }

@@ -1,4 +1,4 @@
-#include "RegistrationCommands.hpp"
+#include "ChannelCommands.hpp"
 
 
 static bool is_registration_command(Command& cmd){
