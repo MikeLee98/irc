@@ -6,7 +6,7 @@
 /*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/28 11:26:08 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/28 15:46:03 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -331,4 +331,18 @@ void	Server::reply_topic(Client& client, Channel& channel){
 void	Server::reply_notopic(Client& client, Channel& channel){
 	this->send_numeric(client, RPL_NOTOPIC, channel.get_name(), "No topic is set");
 	this->show_topic_whotime(client, channel);
+}
+
+void Server::remove_client_from_channels(Client &client, const std::string &msg)
+{
+	for(size_t i = _channels.size(); i > 0; i--)
+	{
+		Channel *chan = _channels[i - 1];
+		if(chan->is_member(&client))
+		{
+			chan->remove_member(&client);
+			if(chan->is_empty())
+				remove_channel(_channels[i]);
+		}
+	}
 }

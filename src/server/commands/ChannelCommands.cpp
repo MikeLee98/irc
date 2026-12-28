@@ -324,6 +324,25 @@ static void	handle_mode(Server* server, Client& client, Command& cmd){
 	return ;
 }
 
+//Parameters: [<reason>]
+static void handle_quit(Server *server, Client& client, Command& cmd)
+{
+	std::string reason = "Client Quit";
+	if (!cmd.params.empty() && !cmd.params[0].empty())
+		reason = cmd.params[0];
+	std::string msg = client.get_prefix() + " QUIT :" + reason;
+	std::vector<Channel *> client_channels;
+	client_channels = client.get_client_channels();
+	std::set<Client*> recips;
+	for(size_t i = 0; i < client_channels.size(); i++)
+	{
+		client_channels[i]->get_members();
+		recips.insert()
+	}
+	
+	
+}
+
 int Server::handle_channel_commands(Client &client, Command &cmd)
 {
 	if (cmd.name == "JOIN")
