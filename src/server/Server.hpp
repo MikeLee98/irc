@@ -6,7 +6,7 @@
 /*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:03:59 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/24 10:36:48 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/28 11:26:18 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,7 @@
 #include <sstream>
 #include <set>
 #include "ChannelCommands.hpp"
+#include <algorithm>
 
 class Channel;
 
@@ -57,6 +58,7 @@ class Server
 		Channel *find_channel(const std::string &name);
 		Channel* add_channel(std::string &name);
 		Client *find_nick(const std::string &nick);
+		void	remove_channel(Channel *channel);
 
 		//replies
 		void	show_topic_whotime(Client& client, Channel& channel);

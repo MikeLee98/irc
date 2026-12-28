@@ -6,7 +6,7 @@
 /*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/24 11:40:34 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/28 11:26:08 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -301,6 +301,14 @@ Client * Server::find_nick(const std::string &nick)
 	return NULL;
 }
 
+void	Server::remove_channel(Channel *channel)
+{
+	std::vector<Channel*>::iterator it = std::find(_channels.begin(), _channels.end(), channel);
+	if (it == _channels.end())
+		return ;
+	_channels.erase(it);
+	delete channel;
+}
 // server replies
 
 void	Server::show_topic_whotime(Client& client, Channel& channel){
