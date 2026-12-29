@@ -40,6 +40,7 @@ class Channel;
 // mode
 #define ERR_NOSUCHCHANNEL "403"
 #define ERR_INVALIDMODEPARAM "696"
+#define ERR_USERNOTINCHANNEL "441"
 
 // Registration
 #define ERR_ALREADYREGISTERED "462"
@@ -50,4 +51,6 @@ class Channel;
 #define ERR_ERRONEUSNICKNAME "432"
 #define ERR_NICKNAMEINUSE "433"
 #define ERR_NICKCOLLISION "436" //unimplemented - multi server nick name colision
+#define ERR_CHANOPRIVSNEEDED "482"
+
 #endif

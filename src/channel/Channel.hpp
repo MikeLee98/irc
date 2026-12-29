@@ -54,6 +54,7 @@ class Channel
 		bool is_invited(Client *client) const;
 		void add_member(Client *client);
 		void add_admin(Client *client);
+		void remove_admin(Client *client);
 		void remove_member(Client *client);
 		size_t member_count() const;
 		bool is_empty() const;
@@ -76,6 +77,8 @@ class Channel
 		// PASS
 		std::string get_pass() const;
 		void set_pass(const std::string &pass, bool state);
+
+		Client *find_client_by_nick(const std::string nick);;
 	};
 	
 	
