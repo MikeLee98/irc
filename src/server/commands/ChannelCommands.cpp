@@ -143,14 +143,14 @@ static void handle_part(Server *server, Client& client, Command& cmd)
 	if(chan->is_empty())
 		server->remove_channel(chan);
 }
+
 // TOPIC #channame topic
 static void	handle_set_topic(Server *server, Client& client, Command& cmd, Channel *chan){
-	/*
-	if topic mode is +t and client != operator{
-		send_numeric(client, ERR_CHANOPRIVSNEEDED, cmd.params[0], "You're not channel operator");
+	if (chan->is_topic_restricted() && !chan->is_admin(&client))
+	{
+		server->send_numeric(client, ERR_CHANOPRIVSNEEDED, cmd.params[0], "You are not channel operator");
 		return ;
 	}
-	*/ 
 	if (cmd.params[1] == ":")
 		chan->set_topic("");
 	else
@@ -250,21 +250,46 @@ static void	update_password(Server *server, Client& client, Channel *channel, st
 
 static void	update_topic_mode(Server *server, Client& client, Channel *channel, const std::string& flag)
 {
-	if (channel->is_topic_restricted() && flag[0] == '+') return ;
-	if (!channel->is_topic_restricted() && flag[0] == '-') return ;
 	bool state;
-	if (flag[0] == '+')
-		state = true;
-	else 
+	if (flag[0] == '-'){
+		if (!channel->is_topic_restricted()) return ;
 		state = false;
+	}
+	if (flag[0] == '+') {
+		if (channel->is_topic_restricted()) return ;
+		state = true;
+	}
 	channel->set_topic_restricted(state);
 	std::string msg = client.get_prefix() + " MODE " + channel->get_name() + " " + flag;
 	channel->broadcast_msg(*server, msg, NULL);
 	return ;
 }
 
+static void	update_operator(Server *server, Client& client, Channel *channel, std::string& flag, std::string& param)
+{
+	Client *newadmin = channel->find_client_by_nick(param);
+	if (!newadmin)
+	{
+		std::string msg_param = param + " " + channel->get_name();
+		server->send_numeric(client, ERR_USERNOTINCHANNEL, msg_param, "They are not on the channel!"); 
+		return ;
+	}
+	if (flag[0] == '-')
+	{
+		if (!channel->is_admin(newadmin)) return ;
+		channel->remove_admin(newadmin);
+	}
+	if (flag[0] == '+')
+	{
+		if (channel->is_admin(newadmin)) return ;
+		channel->add_admin(newadmin);
+	}
+	std::string msg = client.get_prefix() + " MODE " + channel->get_name() + " " + flag + " " + param;
+	channel->broadcast_msg(*server, msg, NULL);
+}
+
 #include <iostream> //delete later
-static int handle_mode_commands(Server* server, Client& client, Channel *channel, std::string flag, std::string param){
+static int handle_mode_commands(Server* server, Client& client, Channel *channel, std::string& flag, std::string& param){
 
 	std::cout << "Flag: " << flag << " : params: " << param << std::endl; //delete later 
 	if (flag[1] == 'i'){
@@ -280,7 +305,8 @@ static int handle_mode_commands(Server* server, Client& client, Channel *channel
 		return 0;
 	}
 	if (flag[1] == 'o'){
-		update_operator(server, client, channel, flag);
+		update_operator(server, client, channel, flag, param);
+		return 1;
 	}
 	return 0;
 }

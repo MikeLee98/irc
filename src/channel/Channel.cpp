@@ -98,6 +98,12 @@ void Channel::add_admin(Client *client)
 		_admins.push_back(client);
 }
 
+void Channel::remove_admin(Client *client)
+{
+	if (is_admin(client))
+		_admins.erase(std::find(_admins.begin(), _admins.end(), client));
+}
+
 void Channel::remove_member(Client *client)
 {
 	if (is_member(client))
@@ -172,4 +178,14 @@ bool Channel::is_topic_restricted() const	{
 }
 void Channel::set_topic_restricted(bool state){
 	this->_mode.topic_rest = state;
+}
+
+Client *Channel::find_client_by_nick(const std::string nick) {
+	std::vector<Client *>::iterator it;
+	for (it = this->_members.begin(); it != this->_members.end(); it++)
+	{
+		if ((*it)->get_nickname() == nick) break ;
+	}
+	if (it == this->_members.end()) return NULL;
+	return (*it);
 }
