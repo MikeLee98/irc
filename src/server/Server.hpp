@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.hpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
+/*   By: adores <adores@student.42lisboa.com>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:03:59 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/28 15:16:04 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/29 11:23:30 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,8 @@ class Server
 		Channel* add_channel(std::string &name);
 		Client *find_nick(const std::string &nick);
 		void	remove_channel(Channel *channel);
-		void	remove_client_from_channels(Client &client, const std::string &msg);
+		void	remove_client_from_channels(Client &client);
+		void	notify_channel_peers(Client &client, const std::string &msg);
 
 		//replies
 		void	show_topic_whotime(Client& client, Channel& channel);

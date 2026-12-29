@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
+/*   By: adores <adores@student.42lisboa.com>       +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/28 15:46:03 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/29 11:44:24 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,6 +78,7 @@ Server::Server(int port, const std::string &password) : _port(port), _password(p
 template<typename IteratorType>
 void	Server::disconnect_client(IteratorType it, size_t pfidx){
 	std::cout << _pollfds[pfidx].fd << " client disconnected" << std::endl;
+	remove_client_from_channels(*it->second);
 	delete it->second;
 	_client_lst.erase(it);
 	_pollfds.erase(_pollfds.begin() + pfidx);
@@ -194,8 +195,10 @@ void Server::run()
 					it->second->remove_bytes_sent(static_cast<size_t>(bytes_sent));
 					if (!it->second->has_pending_output())
 					{
-						if (it->second->get_discon_flag())
+						if (it->second->get_discon_flag()){
 							this->disconnect_client(it, i--);
+							continue;
+						}
 						_pollfds[i].events &= ~POLLOUT;
 					}
 				}
@@ -333,7 +336,7 @@ void	Server::reply_notopic(Client& client, Channel& channel){
 	this->show_topic_whotime(client, channel);
 }
 
-void Server::remove_client_from_channels(Client &client, const std::string &msg)
+void Server::remove_client_from_channels(Client &client)
 {
 	for(size_t i = _channels.size(); i > 0; i--)
 	{
@@ -342,7 +345,25 @@ void Server::remove_client_from_channels(Client &client, const std::string &msg)
 		{
 			chan->remove_member(&client);
 			if(chan->is_empty())
-				remove_channel(_channels[i]);
+				remove_channel(chan);
 		}
 	}
+}
+
+void	Server::notify_channel_peers(Client &client, const std::string &msg)
+{
+	std::set<Client *> neighbours;
+	for(size_t i = 0; i < _channels.size(); i++)
+	{
+		if(_channels[i]->is_member(&client))
+		{
+			const std::vector<Client*> &members = _channels[i]->get_members();
+			for(size_t j = 0; j < members.size(); j++)
+				neighbours.insert(members[j]);
+		}
+	}
+	neighbours.erase(&client);
+	std::set<Client *>::iterator it;
+	for (it = neighbours.begin(); it != neighbours.end(); ++it)
+		send_to_client(**it, msg);
 }

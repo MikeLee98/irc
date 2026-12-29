@@ -2,10 +2,6 @@
 #include "Server.hpp"
 #include "Channel.hpp"
 
-/*static bool is_channel_command(Command& cmd){
-	return (cmd.name == "JOIN" || cmd.name == "PART" || cmd.name == "PRIVMSG" || cmd.name == "QUIT");
-}*/
-
 static bool is_val_channel_name(const std::string &name)
 {
 	if (name.size() < 2)
@@ -331,15 +327,10 @@ static void handle_quit(Server *server, Client& client, Command& cmd)
 	if (!cmd.params.empty() && !cmd.params[0].empty())
 		reason = cmd.params[0];
 	std::string msg = client.get_prefix() + " QUIT :" + reason;
-	std::vector<Channel *> client_channels;
-	client_channels = client.get_client_channels();
-	std::set<Client*> recips;
-	for(size_t i = 0; i < client_channels.size(); i++)
-	{
-		client_channels[i]->get_members();
-		recips.insert()
-	}
-	
+	server->notify_channel_peers(client, msg);
+	server->remove_client_from_channels(client);
+	server->send_to_client(client, "ERROR :Closing link");
+	client.set_discon_flag(true);
 	
 }
 
@@ -366,6 +357,11 @@ int Server::handle_channel_commands(Client &client, Command &cmd)
 	}
 	else if (cmd.name == "MODE"){
 		handle_mode(this, client, cmd);
+		return 1;
+	}
+	else if(cmd.name == "QUIT")
+	{
+		handle_quit(this, client, cmd);
 		return 1;
 	}
 	return (0);
