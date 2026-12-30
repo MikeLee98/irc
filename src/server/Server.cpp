@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
+/*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/28 11:26:08 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/30 14:31:03 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,6 +78,14 @@ Server::Server(int port, const std::string &password) : _port(port), _password(p
 template<typename IteratorType>
 void	Server::disconnect_client(IteratorType it, size_t pfidx){
 	std::cout << _pollfds[pfidx].fd << " client disconnected" << std::endl;
+	for (size_t i = 0; i < _channels.size(); )
+	{
+		_channels[i]->remove_member(it->second);
+		if (_channels[i]->is_empty())
+			remove_channel(_channels[i]);
+		else
+			i++;
+	}
 	delete it->second;
 	_client_lst.erase(it);
 	_pollfds.erase(_pollfds.begin() + pfidx);
@@ -162,15 +170,15 @@ void Server::run()
 				// if the client disconnects
 				else if (bytes_read <= 0)
 				{
-					std::cout << _pollfds[i].fd << " client disconnected" << std::endl;
 					std::map<int, Client *>::iterator it = _client_lst.find(_pollfds[i].fd);
 					if (it != _client_lst.end())
+						this->disconnect_client(it, i--);
+					else
 					{
-						delete it->second;
-						_client_lst.erase(it);
+						close(_pollfds[i].fd);
+						_pollfds.erase(_pollfds.begin() + i);
+						i--;
 					}
-					_pollfds.erase(_pollfds.begin() + i);
-					i--;
 					continue ;
 				}
 			}
@@ -182,12 +190,6 @@ void Server::run()
 					ssize_t bytes_sent = send(it->first, it->second->get_obuffer().c_str(), it->second->get_obuffer().size(), 0);
 					if (bytes_sent == -1)
 					{
-						/*
-						std::cout << _pollfds[i].fd << " client disconnected" << std::endl;
-						delete it->second;
-						_client_lst.erase(it);
-						_pollfds.erase(_pollfds.begin() + i);
-						*/
 						this->disconnect_client(it, i--);
 						continue ;
 					}
@@ -195,7 +197,10 @@ void Server::run()
 					if (!it->second->has_pending_output())
 					{
 						if (it->second->get_discon_flag())
+						{
 							this->disconnect_client(it, i--);
+							continue ;
+						}
 						_pollfds[i].events &= ~POLLOUT;
 					}
 				}
@@ -337,5 +342,4 @@ void	Server::reply_client_registration(Client& client)
 	this->send_numeric(client, "002", "", msg);
 	this->send_numeric(client, "003", "", msg);
 	this->send_numeric(client, "004", "", msg);
-
 }
