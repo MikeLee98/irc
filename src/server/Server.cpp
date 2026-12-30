@@ -6,7 +6,7 @@
 /*   By: Mario <Mario@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/30 14:31:03 by Mario            ###   ########.fr       */
+/*   Updated: 2026/12/30 21:22:36 by Mario            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -252,15 +252,16 @@ bool Server::client_nick_taken(const std::string& name) const{
 }
 
 void    Server::broadcast_message(Client& client, const std::string& command, const std::string& params){
-    std::string msg = client.get_prefix()+ " " + command + " " + params;
+    std::string msg = client.get_prefix() + " " + command + " " + params;
     std::set<Client*> recips;
-	std::vector<Channel *> channels;
-	if (channels.size()){
 	
-		for (size_t i = 0; i < channels[i]->get_members().size();i++){
-			for (size_t j = 0 ; j < channels[i]->get_members().size(); j++){
-				recips.insert(channels[i]->get_members()[j]);
-			}
+
+	for (size_t i = 0; i < _channels.size(); i++)
+	{
+		if (_channels[i]->is_member(&client))
+		{
+			for (size_t j = 0 ; j < _channels[i]->get_members().size(); j++)
+				recips.insert(_channels[i]->get_members()[j]);
 		}
 	}
 	recips.insert(&client);
