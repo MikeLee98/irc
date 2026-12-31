@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   Server.cpp                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: adores <adores@student.42lisboa.com>       +#+  +:+       +#+        */
+/*   By: adores <adores@student.42.fr>              +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/01 20:12:26 by Mario             #+#    #+#             */
-/*   Updated: 2026/12/29 11:44:24 by adores           ###   ########.fr       */
+/*   Updated: 2026/12/31 15:09:02 by adores           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -163,15 +163,15 @@ void Server::run()
 				// if the client disconnects
 				else if (bytes_read <= 0)
 				{
-					std::cout << _pollfds[i].fd << " client disconnected" << std::endl;
 					std::map<int, Client *>::iterator it = _client_lst.find(_pollfds[i].fd);
 					if (it != _client_lst.end())
+						this->disconnect_client(it, i--);
+					else
 					{
-						delete it->second;
-						_client_lst.erase(it);
+						close(_pollfds[i].fd);
+						_pollfds.erase(_pollfds.begin() + i);
+						i--;
 					}
-					_pollfds.erase(_pollfds.begin() + i);
-					i--;
 					continue ;
 				}
 			}
@@ -183,21 +183,16 @@ void Server::run()
 					ssize_t bytes_sent = send(it->first, it->second->get_obuffer().c_str(), it->second->get_obuffer().size(), 0);
 					if (bytes_sent == -1)
 					{
-						/*
-						std::cout << _pollfds[i].fd << " client disconnected" << std::endl;
-						delete it->second;
-						_client_lst.erase(it);
-						_pollfds.erase(_pollfds.begin() + i);
-						*/
 						this->disconnect_client(it, i--);
 						continue ;
 					}
 					it->second->remove_bytes_sent(static_cast<size_t>(bytes_sent));
 					if (!it->second->has_pending_output())
 					{
-						if (it->second->get_discon_flag()){
+						if (it->second->get_discon_flag())
+						{
 							this->disconnect_client(it, i--);
-							continue;
+							continue ;
 						}
 						_pollfds[i].events &= ~POLLOUT;
 					}
@@ -232,12 +227,12 @@ void Server::send_to_client(Client &client, const std::string &msg)
 	}
 }
 
-void Server::send_numeric(Client &client, int numval, const std::string& params, const std::string &msg){
+void Server::send_numeric(Client &client, const char *numval, const std::string& params, const std::string &msg){
 	std::string nickname = client.get_nickname();
 	if (!nickname.size()) nickname = "*";
-	std::ostringstream numeric_msg;
-	numeric_msg << ":localhost " << numval << " " << nickname << " " << params << " :" << msg;
-	this->send_to_client(client, numeric_msg.str());
+	std::string numeric_msg;
+	numeric_msg = ":localhost " + std::string(numval) + " " + nickname + " " + params + " :" + msg;
+	this->send_to_client(client, numeric_msg);
 	return ;
 }
 
@@ -250,15 +245,16 @@ bool Server::client_nick_taken(const std::string& name) const{
 }
 
 void    Server::broadcast_message(Client& client, const std::string& command, const std::string& params){
-    std::string msg = client.get_prefix()+ " " + command + " " + params;
+    std::string msg = client.get_prefix() + " " + command + " " + params;
     std::set<Client*> recips;
-	std::vector<Channel *> channels;
-	if (channels.size()){
 	
-		for (size_t i = 0; i < channels[i]->get_members().size();i++){
-			for (size_t j = 0 ; j < channels[i]->get_members().size(); j++){
-				recips.insert(channels[i]->get_members()[j]);
-			}
+
+	for (size_t i = 0; i < _channels.size(); i++)
+	{
+		if (_channels[i]->is_member(&client))
+		{
+			for (size_t j = 0 ; j < _channels[i]->get_members().size(); j++)
+				recips.insert(_channels[i]->get_members()[j]);
 		}
 	}
 	recips.insert(&client);
@@ -324,8 +320,6 @@ void	Server::show_topic_whotime(Client& client, Channel& channel){
 }
 
 void	Server::reply_topic(Client& client, Channel& channel){
-	//std::string topicstr = channel.get_topic();
-//	if (topicstr.empty()) topicstr = "No topic is set";
 	this->send_numeric(client, RPL_TOPIC, channel.get_name(), channel.get_topic());
 	this->show_topic_whotime(client, channel);
 }
@@ -366,4 +360,12 @@ void	Server::notify_channel_peers(Client &client, const std::string &msg)
 	std::set<Client *>::iterator it;
 	for (it = neighbours.begin(); it != neighbours.end(); ++it)
 		send_to_client(**it, msg);
+}
+void	Server::reply_client_registration(Client& client)
+{
+	std::string msg = "Welcome to the localhost Network, " + client.get_prefix(); 
+	this->send_numeric(client, "001", "", msg);
+	this->send_numeric(client, "002", "", msg);
+	this->send_numeric(client, "003", "", msg);
+	this->send_numeric(client, "004", "", msg);
 }

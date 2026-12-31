@@ -139,14 +139,14 @@ static void handle_part(Server *server, Client& client, Command& cmd)
 	if(chan->is_empty())
 		server->remove_channel(chan);
 }
+
 // TOPIC #channame topic
 static void	handle_set_topic(Server *server, Client& client, Command& cmd, Channel *chan){
-	/*
-	if topic mode is +t and client != operator{
-		send_numeric(client, ERR_CHANOPRIVSNEEDED, cmd.params[0], "You're not channel operator");
+	if (chan->is_topic_restricted() && !chan->is_admin(&client))
+	{
+		server->send_numeric(client, ERR_CHANOPRIVSNEEDED, cmd.params[0], "You are not channel operator");
 		return ;
 	}
-	*/ 
 	if (cmd.params[1] == ":")
 		chan->set_topic("");
 	else
@@ -197,11 +197,7 @@ bool	is_valid_flag(char c){
 	return (c == 'i' || c == 't' || c == 'k' || c == 'o' || c == 'l');
 }
 
-static void	update_invite(Server *server, Client& client, Channel *channel, std::string flag){
-	if (!channel->is_admin(&client)){
-		server->send_numeric(client, ERR_CHANOPRIVSNEEDED, channel->get_name(), "You're not channel operator");
-		return ;
-	}
+static void	update_invite(Server *server, Client& client, Channel *channel, const std::string flag){
 	if (flag[0] == '+')
 	{
 		if (channel->is_invite_only()) return ;
@@ -218,11 +214,7 @@ static void	update_invite(Server *server, Client& client, Channel *channel, std:
 	return ;
 }
 
-static void	update_password(Server *server, Client& client, Channel *channel, std::string& flag, std::string& password){
-	if (!channel->is_admin(&client)){
-		server->send_numeric(client, ERR_CHANOPRIVSNEEDED, channel->get_name(), "You're not channel operator");
-		return ;
-	}
+static void	update_password(Server *server, Client& client, Channel *channel, std::string& flag, const std::string& password){
 	if (password.empty()){
 		server->send_numeric(client, ERR_NEEDMOREPARAMS, "MODE", ":Missing password");
 		return ;
@@ -252,16 +244,64 @@ static void	update_password(Server *server, Client& client, Channel *channel, st
 	return ;
 }
 
-#include <iostream>
-static int handle_mode_commands(Server* server, Client& client, Channel *channel, std::string flag, std::string param){
+static void	update_topic_mode(Server *server, Client& client, Channel *channel, const std::string& flag)
+{
+	bool state;
+	if (flag[0] == '-'){
+		if (!channel->is_topic_restricted()) return ;
+		state = false;
+	}
+	if (flag[0] == '+') {
+		if (channel->is_topic_restricted()) return ;
+		state = true;
+	}
+	channel->set_topic_restricted(state);
+	std::string msg = client.get_prefix() + " MODE " + channel->get_name() + " " + flag;
+	channel->broadcast_msg(*server, msg, NULL);
+	return ;
+}
 
-	std::cout << "Flag: " << flag << " : params: " << param << std::endl;
+static void	update_operator(Server *server, Client& client, Channel *channel, std::string& flag, std::string& param)
+{
+	Client *newadmin = channel->find_client_by_nick(param);
+	if (!newadmin)
+	{
+		std::string msg_param = param + " " + channel->get_name();
+		server->send_numeric(client, ERR_USERNOTINCHANNEL, msg_param, "They are not on the channel!"); 
+		return ;
+	}
+	if (flag[0] == '-')
+	{
+		if (!channel->is_admin(newadmin)) return ;
+		channel->remove_admin(newadmin);
+	}
+	if (flag[0] == '+')
+	{
+		if (channel->is_admin(newadmin)) return ;
+		channel->add_admin(newadmin);
+	}
+	std::string msg = client.get_prefix() + " MODE " + channel->get_name() + " " + flag + " " + param;
+	channel->broadcast_msg(*server, msg, NULL);
+}
+
+#include <iostream> //delete later
+static int handle_mode_commands(Server* server, Client& client, Channel *channel, std::string& flag, std::string& param){
+
+	std::cout << "Flag: " << flag << " : params: " << param << std::endl; //delete later 
 	if (flag[1] == 'i'){
 		update_invite(server, client, channel, flag);
 		return 0;
 	}
 	if (flag[1] == 'k'){
 		update_password(server, client, channel, flag, param);
+		return 1;
+	}
+	if (flag[1] == 't'){
+		update_topic_mode(server, client, channel, flag);
+		return 0;
+	}
+	if (flag[1] == 'o'){
+		update_operator(server, client, channel, flag, param);
 		return 1;
 	}
 	return 0;
@@ -295,20 +335,10 @@ static void	handle_mode(Server* server, Client& client, Command& cmd){
 		server->send_numeric(client, ERR_NEEDMOREPARAMS, "MODE", "Need more parameters");
 		return ;
 	}
-	// if ( == 0) {
-	// 	return ; // not enough parameter error and return
-	// }
  	if (cmd.params[0][0] != '#' && cmd.params[0][0] != '&'){
-		std::string msg = ":localhost PRIVMSG " + client.get_nickname() + "This server does not support user modes";
-		server->send_to_client(client, msg);
-		return ; // we do not have user modes in this project so we ignore.
-	}
-	if (cmd.params.size() == 1){
-		// if channel exists -> return 
-		/*
-			Channel # modes: +ptnk [car] (car = channel key its optional)
-			Channel # created on Fri Dec 25 15:05:25 2026
-		*/
+		std::string param = "MODE " + cmd.params[0]; 
+		server->send_numeric(client, ERR_UNKNOWNERROR, param, "This server does not support user modes.");
+		return ;
 	}
 	Channel *chan = server->find_channel(cmd.params[0]);
 	if (!chan){
@@ -316,6 +346,17 @@ static void	handle_mode(Server* server, Client& client, Command& cmd){
 		server->send_numeric(client, ERR_NOSUCHCHANNEL, cmd.params[0], "No such channel");
 		return ;
 	}	
+	if (cmd.params.size() == 1){
+		// if channel exists -> return 
+		/*
+			Channel # modes: +ptnk [car] (car = channel key its optional)
+			Channel # created on Fri Dec 25 15:05:25 2026
+		*/
+	}
+	if (!chan->is_admin(&client)){
+		server->send_numeric(client, ERR_CHANOPRIVSNEEDED, chan->get_name(), "You're not channel operator");
+		return ;
+	}
 	handle_modestring(server, client, cmd, chan);
 	return ;
 }
@@ -366,5 +407,3 @@ int Server::handle_channel_commands(Client &client, Command &cmd)
 	}
 	return (0);
 }
-
-

@@ -15,7 +15,6 @@
 
 #include "Client.hpp"
 #include "Parser.hpp"
-#include "RegistrationCommands.hpp"
 #include <string>
 #include <vector>
 #include <poll.h>
@@ -52,7 +51,7 @@ class Server
 		Server(int port, const std::string &password);
 		void	run();
 		void	send_to_client(Client &client, const std::string &msg);
-		void	send_numeric(Client &client, int numval, const std::string& nickname, const std::string& msg);
+		void	send_numeric(Client &client, const char *numval, const std::string& nickname, const std::string& msg);
 		void	broadcast_message(Client& client, const std::string& command, const std::string& params);
 		bool	client_nick_taken(const std::string& name) const;
 		Channel *find_channel(const std::string &name);
@@ -66,6 +65,7 @@ class Server
 		void	show_topic_whotime(Client& client, Channel& channel);
 		void	reply_topic(Client& client, Channel& channel);
 		void	reply_notopic(Client& client, Channel& channel);
+		void	reply_client_registration(Client& client);
 
 };
 
